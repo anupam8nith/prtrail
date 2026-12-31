@@ -1,0 +1,17 @@
+# Entrypoint rules for NestJS controllers, GraphQL resolvers, consumers and scheduled jobs.
+# The tree-sitter parser reads the *_decorators lists; the *_regex keys are the regex fallback.
+name = "nestjs"
+language = "typescript"
+framework = "nestjs"
+
+[controller]
+controller_decorators = ["Controller"]
+route_decorators = ["Get", "Post", "Put", "Patch", "Delete", "All", "Head", "Options"]
+resolver_decorators = ["Resolver"]
+graphql_decorators = ["Query", "Mutation", "Subscription"]
+consumer_decorators = ["EventPattern", "MessagePattern", "OnEvent", "Process"]
+processor_decorators = ["Processor"]
+job_decorators = ["Cron", "Interval", "Timeout"]
+class_regex = '''@Controller\(\s*(?:['"`]([^'"`]*)['"`])?\s*\)'''
+method_regex = '''@(Get|Post|Put|Patch|Delete|All)\(\s*(?:['"`]([^'"`]*)['"`])?\s*\)'''
+consumer_regex = '''@(EventPattern|MessagePattern|Process|OnEvent)\(\s*['"`]([^'"`]+)['"`]'''

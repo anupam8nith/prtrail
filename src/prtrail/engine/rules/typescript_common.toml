@@ -1,0 +1,16 @@
+# Queue and event wiring for any TypeScript or JavaScript project. Read by the tree-sitter parser only.
+name = "typescript_common"
+language = "typescript"
+framework = "node"
+
+[[publish_call]]
+names = ["publish", "emit", "send_event", "sendEvent", "produce", "enqueue", "send_message", "sendMessage",
+         "dispatch", "fire", "broadcast", "add"]
+topic_arg = 0
+
+[[subscribe_call]]
+names = ["subscribe", "on", "once", "consume", "process", "addListener", "registerHandler"]
+topic_arg = 0
+
+[[worker_ctor]]
+names = ["Worker"]

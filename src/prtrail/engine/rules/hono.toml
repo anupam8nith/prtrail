@@ -1,0 +1,11 @@
+# Entrypoint rules for Hono. Read by the tree-sitter parser only.
+name = "hono"
+language = "typescript"
+framework = "hono"
+
+[[route_call]]
+packages = ["hono"]
+methods = ["get", "post", "put", "patch", "delete", "all", "options"]
+receivers = ["app", "api", "hono", "*App", "*Router", "*router", "*Routes", "*routes"]
+ctors = ["Hono", "OpenAPIHono"]
+mount = ["route"]

@@ -1,0 +1,225 @@
+{
+ "initial": {
+  "id": "tiny-api-7",
+  "created_at": "2026-12-22T10:00:00+00:00",
+  "pr": {
+   "repo": "tiny/api",
+   "number": 7,
+   "title": "Queue uploads for extraction",
+   "base_sha": "3f2a9c1aaaa",
+   "head_sha": "8e41d07bbbb",
+   "goals": [
+    {
+     "id": "g1",
+     "text": "process large documents without blocking the upload request"
+    }
+   ]
+  },
+  "run": {
+   "id": "A",
+   "model": "claude-sonnet-5-6",
+   "effort": "medium",
+   "mode": "replay",
+   "status": "queued",
+   "phase": "queued"
+  },
+  "coverage": {
+   "logic_lines_done": 0,
+   "logic_lines_total": 100,
+   "threshold": 0.9
+  }
+ },
+ "events": [
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "status": "running",
+    "phase": "triage"
+   },
+   "label": "Triage",
+   "delay_ms": 20
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "workers/extract.py",
+    "kind": "logic",
+    "additions": 30
+   },
+   "label": "File",
+   "delay_ms": 20
+  },
+  {
+   "op": "set",
+   "path": "entrypoints",
+   "value": [
+    {
+     "id": "e1",
+     "kind": "http_route",
+     "label": "POST /documents",
+     "file": "routes/documents.py",
+     "line": 12,
+     "framework": "fastapi",
+     "input_shape": "{\"name\": str, \"size\": int}",
+     "shape_source": "pydantic model DocumentIn"
+    }
+   ],
+   "label": "Entrypoint",
+   "delay_ms": 20
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s1",
+    "index": 1,
+    "title": "ExtractionWorker.handle()",
+    "file": "workers/extract.py",
+    "start_line": 20,
+    "end_line": 22,
+    "code": "def handle(self, event):\n    doc = self.load(event.document_id)\n    self.extract(doc)\n",
+    "narration": "The worker extracts each queued document.",
+    "boxes": [
+     {
+      "kind": "finding",
+      "title": "Finding \u00b7 high",
+      "body": "Redelivered events extract twice.",
+      "finding_id": "f1",
+      "severity": "high"
+     }
+    ]
+   },
+   "label": "Step 1",
+   "delay_ms": 20
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f1",
+    "n": 1,
+    "title": "No idempotency on redelivered events",
+    "severity": "high",
+    "status": "confirmed",
+    "band": "high",
+    "file": "workers/extract.py",
+    "line": 21,
+    "quote": "doc = self.load(event.document_id)",
+    "chain": "the queue delivers at least once, so a redelivered event extracts and bills twice",
+    "disprove_by": "a dedupe key on the job",
+    "evidence": [
+     "no dedupe key in handle()"
+    ],
+    "checks_passed": [
+     "3 of 3 passes"
+    ],
+    "step_id": "s1"
+   },
+   "label": "Finding 1",
+   "delay_ms": 20
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f2",
+    "n": 2,
+    "title": "Status set before save returns",
+    "severity": "medium",
+    "status": "confirmed",
+    "band": "medium",
+    "file": "workers/extract.py",
+    "line": 22,
+    "chain": "status flips before the write",
+    "step_id": "s1"
+   },
+   "label": "Finding 2",
+   "delay_ms": 20
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f3",
+    "n": 3,
+    "title": "Unused import",
+    "severity": "low",
+    "status": "demoted",
+    "file": "workers/extract.py",
+    "line": 1,
+    "demoted_reason": "style only"
+   },
+   "label": "Demoted",
+   "delay_ms": 20
+  },
+  {
+   "op": "set",
+   "path": "questions",
+   "value": [
+    {
+     "id": "q1",
+     "text": "Should a failed extraction be retried?",
+     "why": "decides finding 1 severity",
+     "affects": [
+      "f1"
+     ],
+     "assumption": "Yes, retries are intended",
+     "status": "open"
+    }
+   ],
+   "label": "Question",
+   "delay_ms": 20
+  },
+  {
+   "op": "set",
+   "path": "unknowns",
+   "value": [
+    {
+     "id": "u1",
+     "question": "Should a failed extraction be retried?",
+     "status": "open",
+     "assumed": "yes"
+    }
+   ],
+   "label": "Unknown",
+   "delay_ms": 20
+  },
+  {
+   "op": "merge",
+   "path": "coverage",
+   "value": {
+    "logic_lines_done": 96,
+    "logic_files_done": 1,
+    "logic_files_total": 1
+   },
+   "label": "Coverage",
+   "delay_ms": 20
+  },
+  {
+   "op": "set",
+   "path": "verdict",
+   "value": {
+    "label": "Needs rework",
+    "rule": "1 confirmed high finding",
+    "provisional": true,
+    "waiting_on": [
+     "q1"
+    ]
+   },
+   "label": "Verdict",
+   "delay_ms": 20
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "status": "done",
+    "phase": "done"
+   },
+   "label": "Done",
+   "delay_ms": 20
+  }
+ ]
+}

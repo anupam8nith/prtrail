@@ -1,0 +1,49 @@
+/* The start screen. Colors, type and buttons come from the prtrail UI's own stylesheet. */
+[hidden] { display: none !important; }
+.spacer { flex: 1; }
+.start { max-width: 1080px; }
+.start h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin-top: 18px; }
+.lead { color: var(--text-2); font-size: 15px; margin: 6px 0 24px; max-width: 62ch; }
+.start-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.start-grid aside { display: grid; gap: 20px; }
+#form { display: grid; gap: 16px; margin-top: 18px; }
+#local-fields { display: grid; gap: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.three { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin-top: 12px; }
+.with-btn { display: flex; gap: 8px; }
+.with-btn .btn { height: 36px; }
+.start .field input, .start .field select {
+  width: 100%; min-width: 0; height: 36px; margin: 0; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 13.5px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+}
+.start .field select:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
+.start .field-l { margin-bottom: 6px; }
+details summary { cursor: pointer; color: var(--text-2); font-size: 13px; font-weight: 540; width: max-content; }
+.go { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.go .muted { font-size: 12.5px; }
+.problem { background: var(--high-bg); color: var(--high-fg); border: 1px solid var(--high-bd); border-radius: 9px; padding: 10px 12px; font-size: 13px; overflow-wrap: anywhere; }
+.plan { border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.plan b.title { font-size: 14.5px; overflow-wrap: anywhere; }
+.plan .nums { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.plan .nums div span { display: block; color: var(--text-3); font-size: 12px; }
+.plan .nums div b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.plan .note { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.plan .warn { color: var(--unknown-fg); }
+.plan label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.demo { display: grid; gap: 10px; }
+.demo h3 { font-size: 15px; }
+.demo .btn { justify-self: start; margin-top: 4px; }
+.setup-sum { font-size: 13px; margin-bottom: 12px; }
+.tool { padding: 10px 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 10px 1fr; gap: 3px 10px; font-size: 13px; }
+.tool i { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--border-strong); }
+.tool.ok i { background: var(--better-solid); }
+.tool.missing i { background: var(--high-solid); }
+.tool b { font-weight: 600; }
+.tool .d { grid-column: 2; color: var(--text-2); overflow-wrap: anywhere; }
+.tool .cmd { margin-top: 6px; }
+.tool .cmd::before { content: none; }
+.tool a { color: var(--intent-fg); }
+.keybox { display: flex; gap: 8px; margin-top: 8px; }
+.keybox input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; }
+@media (max-width: 860px) { .start-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .two, .three { grid-template-columns: 1fr; } }

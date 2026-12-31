@@ -1,0 +1,71 @@
+name: Release to PyPI
+
+# Inert until the maintainer sets it up (see RELEASING.md):
+#   1. a trusted publisher for this repo and workflow on pypi.org (environment "pypi"),
+#   2. a GitHub environment named "pypi" in the repo settings,
+#   3. the repository variable PYPI_PUBLISH set to "true".
+# It runs when a GitHub release is published, or by hand from a version tag (Actions tab, "Run workflow",
+# pick the tag), for a release that was published before PyPI was set up. Never on a push or a pull request.
+# It uses OpenID Connect trusted publishing, so no PyPI token is stored in the repo.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: vars.PYPI_PUBLISH == 'true' && (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check the release tag matches the package version
+        run: |
+          version=$(python -c "import re,pathlib;print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('src/prtrail/__init__.py').read_text()).group(1))")
+          tag="${GITHUB_REF_NAME#v}"
+          echo "package $version, tag $GITHUB_REF_NAME"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match __version__ $version in src/prtrail/__init__.py."
+            exit 1
+          fi
+      - name: Point the README's relative links at GitHub for the PyPI page (this checkout only)
+        run: python .github/scripts/pypi_readme.py "$GITHUB_REF_NAME"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build
+          python -m build
+          ls -l dist
+      - name: Smoke test the wheel
+        run: |
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/pip install dist/*.whl
+          /tmp/wheel-venv/bin/prtrail --version
+          PRTRAIL_HOME=/tmp/prtrail-home /tmp/wheel-venv/bin/prtrail doctor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: vars.PYPI_PUBLISH == 'true' && (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/prtrail/
+    permissions:
+      id-token: write  # trusted publishing; nothing else is granted
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

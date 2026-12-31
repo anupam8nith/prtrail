@@ -1,0 +1,24 @@
+# Entrypoint rules for Express (TypeScript or JavaScript).
+# [[route_call]] drives the tree-sitter parser; [[route_regex]] and [[prefix_regex]] are the regex fallback,
+# used only when tree-sitter cannot load.
+name = "express"
+language = "typescript"
+framework = "express"
+
+[[route_call]]
+packages = ["express"]
+methods = ["get", "post", "put", "patch", "delete", "all", "head", "options"]
+receivers = ["app", "router", "server", "*Router", "*router", "*App"]
+ctors = ["express", "Router", "express.Router", "express.default"]
+mount = ["use"]
+
+[[route_regex]]
+pattern = '''\b(app|router|api|server|[A-Za-z_$][\w$]*Router)\s*\.\s*(get|post|put|patch|delete|all)\s*\(\s*['"`]([^'"`]+)['"`]\s*,(.*)'''
+method_group = 2
+path_group = 3
+handlers_group = 4
+
+[[prefix_regex]]
+pattern = '''\.use\(\s*['"`]([^'"`]+)['"`]\s*,\s*([A-Za-z_$][\w$]*)'''
+prefix_group = 1
+router_group = 2

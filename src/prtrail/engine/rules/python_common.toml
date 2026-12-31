@@ -1,0 +1,47 @@
+# Jobs, CLIs and queue consumers for any Python project.
+name = "python_common"
+language = "python"
+framework = "python"
+
+[[job_decorator]]
+names = ["task", "shared_task", "periodic_task", "actor", "job", "cron", "scheduled_job"]
+kind = "job"
+framework = "celery"
+
+[[cli_decorator]]
+names = ["command", "group"]
+receivers = ["click", "cli", "app", "typer", "main", "*"]
+kind = "cli"
+framework = "click"
+
+[[cli_call]]
+names = ["set_defaults"]
+kw = "func"
+framework = "argparse"
+
+[cli_main]
+main_guard = true
+names = ["main", "cli", "run"]
+
+[[consumer]]
+method_names = ["handle", "on_message", "consume", "process_message", "on_event", "handle_message",
+                "handle_event", "process", "callback", "__call__"]
+param_names = ["event", "message", "msg", "payload", "record", "body", "evt"]
+topic_class_attrs = ["topic", "topics", "queue", "subject", "channel", "event_type", "event_name", "routing_key"]
+class_name_hints = ["Worker", "Consumer", "Handler", "Listener", "Subscriber", "Processor"]
+
+[[subscribe_decorator]]
+names = ["subscribe", "consumer", "listener", "listens_to", "consume", "on_event", "handler", "subscriber"]
+topic_arg = 0
+
+[[subscribe_call]]
+names = ["subscribe", "register_handler", "add_listener", "register", "on"]
+topic_arg = 0
+handler_arg = 1
+
+[[publish_call]]
+names = ["publish", "emit", "send_event", "produce", "enqueue", "send_message", "dispatch", "fire", "broadcast"]
+topic_arg = 0
+
+[[dispatch_attr]]
+names = ["delay", "apply_async", "send_with_options", "spawn"]

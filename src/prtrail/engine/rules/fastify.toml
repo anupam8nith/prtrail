@@ -1,0 +1,11 @@
+# Entrypoint rules for Fastify. Read by the tree-sitter parser only.
+name = "fastify"
+language = "typescript"
+framework = "fastify"
+
+[[route_call]]
+packages = ["fastify"]
+methods = ["get", "post", "put", "patch", "delete", "all", "head", "options"]
+receivers = ["fastify", "server", "app", "instance", "*Server"]
+ctors = ["Fastify", "fastify"]
+mount = []

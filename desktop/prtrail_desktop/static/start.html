@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>New review · prtrail</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="{{css}}">
+<link rel="stylesheet" href="/desktop/static/start.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("prtrail.theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-row">
+  <a class="brand" href="/desktop" aria-label="prtrail, start screen"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="9" r="3.2" fill="var(--ink-fg)"/><circle cx="23" cy="16" r="3.2" fill="var(--ink-fg)"/><circle cx="11" cy="24" r="3.2" fill="#f97366"/><path d="M11.8 10.6 20.4 14.6M20.6 17.8 13.6 22.4" stroke="var(--ink-fg)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>prtrail</a>
+  <span class="muted tnum">{{version}}</span>
+  <span class="spacer"></span>
+  <a class="btn sm" id="all-reviews" href="/#/">All reviews</a>
+</div></header>
+
+<main class="page start">
+  <h1>Review a pull request</h1>
+  <p class="lead">prtrail walks the change in the order it runs and ends with a verdict you can trace to lines of code.</p>
+
+  <div class="start-grid">
+    <section class="card" aria-label="New review"><div class="card-b">
+      <div class="seg-ctl grid2" role="group" aria-label="What to review">
+        <button type="button" id="kind-pr" aria-pressed="true">Pull request link</button>
+        <button type="button" id="kind-local" aria-pressed="false">Local branches</button>
+      </div>
+
+      <form id="form" novalidate>
+        <div id="pr-fields" class="field">
+          <label class="field-l" for="link">GitHub link</label>
+          <input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo/pull/12">
+        </div>
+        <div id="local-fields" hidden>
+          <div class="field">
+            <label class="field-l" for="folder">Repository folder</label>
+            <div class="with-btn"><input id="folder" autocomplete="off" spellcheck="false" placeholder="Choose a folder"><button type="button" class="btn" id="browse">Browse</button></div>
+          </div>
+          <div class="two">
+            <div class="field"><label class="field-l" for="base">Merge into</label><input id="base" list="branches" autocomplete="off" spellcheck="false" placeholder="main"></div>
+            <div class="field"><label class="field-l" for="head">Branch to review</label><input id="head" list="branches" autocomplete="off" spellcheck="false" placeholder="my-branch"></div>
+          </div>
+          <datalist id="branches"></datalist>
+        </div>
+
+        <details id="options">
+          <summary>Options</summary>
+          <div class="three">
+            <div class="field"><label class="field-l" for="backend">Runs on</label><select id="backend"><option value="">First one ready</option></select></div>
+            <div class="field"><label class="field-l" for="effort">Effort</label><select id="effort"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+            <div class="field"><label class="field-l" for="budget">Budget, USD</label><input id="budget" type="number" min="0.5" step="0.5"></div>
+          </div>
+        </details>
+
+        <div class="problem" id="problem" role="alert" hidden></div>
+        <div class="plan" id="plan" aria-live="polite" hidden></div>
+        <div class="go">
+          <button type="submit" class="btn primary lg" id="check">Check the cost</button>
+          <button type="button" class="btn accent lg" id="start" hidden>Start the review</button>
+          <span class="muted" id="hint">Free. Nothing goes to a model until you start.</span>
+        </div>
+      </form>
+    </div></section>
+
+    <aside>
+      <section class="card"><div class="card-b demo">
+        <h3>See it work first</h3>
+        <p class="subtle">Watch a recorded review of a sample pull request. No key, no model, no cost.</p>
+        <button type="button" class="btn lg" id="demo">Open the demo</button>
+        <div class="problem" id="demo-problem" role="alert" hidden></div>
+      </div></section>
+      <section class="card" id="setup" aria-busy="true">
+        <div class="card-h"><h3>Setup</h3><div class="aside"><button type="button" class="btn ghost sm" id="recheck">Check again</button></div></div>
+        <div class="card-b" id="setup-body"><p class="muted">Looking for Git and a model on this computer.</p></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<script src="/desktop/static/start.js"></script>
+</body>
+</html>

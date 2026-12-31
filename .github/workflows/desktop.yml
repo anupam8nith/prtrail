@@ -1,0 +1,162 @@
+name: Desktop apps
+
+# Builds the Windows installer and the Mac DMG, then opens each one on its runner and drives the real window
+# (desktop/ci/drive.py). It never runs on its own: a Mac minute costs about ten Linux minutes, so start it by
+# hand from the Actions tab, or push a branch named desktop-build/windows, desktop-build/macos or
+# desktop-build/all. The files are workflow artifacts for two weeks. Nothing is published and nothing is signed.
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: What to build
+        type: choice
+        options: [all, windows, macos]
+        default: all
+  push:
+    branches: ["desktop-build/**"]
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Tests never reach a real model.
+  ANTHROPIC_API_KEY: ""
+
+jobs:
+  windows:
+    if: contains(fromJSON('["all", "windows", "desktop-build/all", "desktop-build/windows"]'), inputs.build || github.ref_name)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install prtrail and the build tools
+        run: python -m pip install --disable-pip-version-check -q . -r desktop/packaging/requirements.txt
+      - name: Build the app
+        run: |
+          mkdir -p desktop/build
+          python desktop/packaging/licenses.py desktop/build/THIRD-PARTY-LICENSES.txt
+          python desktop/packaging/version_info.py desktop/build/version_info.txt
+          pyinstaller desktop/packaging/prtrail.spec --noconfirm --distpath desktop/dist --workpath desktop/build --log-level WARN
+      - name: Build the installer
+        run: |
+          version=$(python -c "import prtrail; print(prtrail.__version__)")
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /Q "/DAppVersion=$version" 'desktop\packaging\prtrail.iss'
+          (cd desktop/out && sha256sum * | tee SHA256SUMS-windows.txt && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prtrail-windows
+          path: desktop/out/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+      - name: Install it the way a user would, without the clicks
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem desktop/out/*-setup.exe).FullName
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          "installer exit code $($p.ExitCode)"
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\prtrail" | Select-Object Name, Length
+          (Get-Item "$env:LOCALAPPDATA\Programs\prtrail\prtrail.exe").VersionInfo | Format-List ProductName, ProductVersion
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\prtrail\prtrail.lnk")) { throw 'no Start menu entry' }
+      - name: Open it and drive the window
+        run: python -u desktop/ci/drive.py "$LOCALAPPDATA\\Programs\\prtrail\\prtrail.exe" desktop/results --fake-claude .
+      - name: Uninstall it
+        if: success()
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\prtrail\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 3
+          if (Test-Path "$env:LOCALAPPDATA\Programs\prtrail\prtrail.exe") { throw 'still there after uninstalling' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-windows
+          path: desktop/results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  macos:
+    if: contains(fromJSON('["all", "macos", "desktop-build/all", "desktop-build/macos"]'), inputs.build || github.ref_name)
+    runs-on: macos-latest   # Apple silicon
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install prtrail and the build tools
+        run: python -m pip install --disable-pip-version-check -q . -r desktop/packaging/requirements.txt
+      - name: Build the app
+        run: |
+          mkdir -p desktop/build
+          python desktop/packaging/licenses.py desktop/build/THIRD-PARTY-LICENSES.txt
+          pyinstaller desktop/packaging/prtrail.spec --noconfirm --distpath desktop/dist --workpath desktop/build --log-level WARN
+      - name: Check the bundle
+        run: |
+          app=desktop/dist/prtrail.app
+          plist="$app/Contents/Info.plist"
+          # The oldest macOS every bundled binary runs on. If the Python or a wheel here needs a newer one than the
+          # recipe says, the app has to say so, or it would open and crash.
+          needs=$(find "$app" -type f \( -name '*.so' -o -name '*.dylib' -o -perm +111 \) -exec otool -l {} \; 2>/dev/null \
+            | awk '/minos/ {print $2}' | sort -V | tail -1)
+          says=$(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' "$plist")
+          echo "bundled binaries need macOS $needs, the app says $says"
+          test -n "$needs"
+          if [ "$(printf '%s\n' "$needs" "$says" | sort -V | tail -1)" != "$says" ]; then
+            /usr/libexec/PlistBuddy -c "Set LSMinimumSystemVersion $needs" "$plist"
+            codesign --force --sign - "$app"
+            echo "::warning::This build needs macOS $needs. Update desktop/INSTALL.md and prtrail.spec."
+          fi
+          # An app whose seal is broken is reported as damaged, with no way to open it anyway.
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E 'Identifier|Signature|Format'
+      - name: Build the DMG
+        run: |
+          version=$(python -c "import prtrail; print(prtrail.__version__)")
+          mkdir -p desktop/out desktop/stage
+          ditto desktop/dist/prtrail.app desktop/stage/prtrail.app
+          ln -s /Applications desktop/stage/Applications
+          dmg="desktop/out/prtrail-$version-macos-arm64.dmg"
+          for try in 1 2 3; do   # hdiutil sometimes reports a busy resource on runners
+            hdiutil create -volname prtrail -srcfolder desktop/stage -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$dmg" && break
+            sleep 5
+          done
+          hdiutil verify -quiet "$dmg"
+          (cd desktop/out && shasum -a 256 *.dmg | tee SHA256SUMS-macos.txt && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prtrail-macos
+          path: desktop/out/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+      - name: Install it from the DMG
+        run: |
+          hdiutil attach -nobrowse -quiet -mountpoint /tmp/prtrail-dmg desktop/out/*.dmg
+          ls /tmp/prtrail-dmg
+          ditto /tmp/prtrail-dmg/prtrail.app /Applications/prtrail.app
+          hdiutil detach -quiet /tmp/prtrail-dmg
+          codesign --verify --deep --strict /Applications/prtrail.app
+          echo "What Gatekeeper says about a downloaded copy (it is expected to refuse an unsigned app):"
+          ditto /Applications/prtrail.app /tmp/quarantined/prtrail.app
+          xattr -w com.apple.quarantine "0083;00000000;Safari;" /tmp/quarantined/prtrail.app
+          spctl --assess --type execute -vv /tmp/quarantined/prtrail.app || true
+      - name: Open it and drive the window
+        run: python -u desktop/ci/drive.py /Applications/prtrail.app desktop/results --fake-claude .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-macos
+          path: desktop/results/
+          retention-days: 14
+          if-no-files-found: ignore

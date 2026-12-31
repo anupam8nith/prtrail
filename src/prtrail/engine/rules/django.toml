@@ -1,0 +1,14 @@
+# Entrypoint rules for Django URL configs.
+name = "django"
+language = "python"
+framework = "django"
+
+[[url_call]]
+names = ["path", "re_path", "url"]
+path_arg = 0
+view_arg = 1
+file_glob = ["*urls.py", "*/urls/*.py"]
+
+[[view_class]]
+bases = ["View", "APIView", "GenericAPIView", "ViewSet", "ModelViewSet", "TemplateView", "FormView"]
+methods = ["get", "post", "put", "patch", "delete", "list", "create", "retrieve", "update", "destroy"]

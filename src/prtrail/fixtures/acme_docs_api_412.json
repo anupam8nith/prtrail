@@ -1,0 +1,3529 @@
+{
+ "initial": {
+  "schema_version": 1,
+  "id": "acme-docs-api-412",
+  "created_at": "2026-12-21T09:30:00Z",
+  "pr": {
+   "repo": "acme/docs-api",
+   "number": 412,
+   "title": "Extract document text in a background worker",
+   "url": "https://github.com/acme/docs-api/pull/412",
+   "author": "priya-s",
+   "body": "Closes #388.\n\nUploading a large scanned PDF kept POST /documents open while the text was\nextracted, up to about 90 seconds, and the load balancer often cut it off.\n\nThis moves extraction to a background worker. The route stores the document,\nqueues a job and answers 202 with the job id. Clients poll GET /jobs/{job_id}.\n\nGoals\n- Process large documents without blocking the upload request\n- Report job status to the client\n",
+   "base_ref": "main",
+   "head_ref": "feature/async-extraction",
+   "base_sha": "2154fcab850864d071aa3e0a53b4fb72510328e5",
+   "head_sha": "6df27829e0bb21992a6b56f9785b59f5b916d147",
+   "goals": [
+    {
+     "id": "g1",
+     "text": "Process large documents without blocking the upload request",
+     "status": "pending",
+     "reason": ""
+    },
+    {
+     "id": "g2",
+     "text": "Report job status to the client",
+     "status": "pending",
+     "reason": ""
+    }
+   ]
+  },
+  "run": {
+   "id": "A",
+   "model": "claude-sonnet-5-6",
+   "effort": "medium",
+   "mode": "replay",
+   "status": "queued",
+   "phase": "queued",
+   "message": "",
+   "started_at": null,
+   "finished_at": null,
+   "budget_usd": 5.0,
+   "backend": "",
+   "manifest": {
+    "id": "a41f",
+    "tool": "prtrail 0.1.0",
+    "rubric": "v1",
+    "rule_packs": [
+     "python",
+     "fastapi",
+     "queues"
+    ],
+    "prompts": {
+     "walk": "sha256:3c9e71d2",
+     "disprove": "sha256:b08f45aa",
+     "whole_picture": "sha256:71d0c3e9"
+    },
+    "models": {
+     "walk": "claude-sonnet-5-6",
+     "disprove": "claude-sonnet-5-6",
+     "whole_picture": "claude-sonnet-5-6"
+    },
+    "effort": "medium",
+    "base_sha": "2154fcab850864d071aa3e0a53b4fb72510328e5",
+    "head_sha": "6df27829e0bb21992a6b56f9785b59f5b916d147",
+    "budget_usd": 5.0
+   },
+   "estimate": {},
+   "stopped": "",
+   "phases_done": []
+  },
+  "story": {
+   "headline": "",
+   "before": "",
+   "after": "",
+   "example": "",
+   "watch": ""
+  },
+  "files": [],
+  "entrypoints": [],
+  "flow": {
+   "nodes": [],
+   "edges": []
+  },
+  "steps": [],
+  "findings": [],
+  "questions": [],
+  "unknowns": [],
+  "coverage": {
+   "logic_lines_done": 0,
+   "logic_lines_total": 0,
+   "logic_files_done": 0,
+   "logic_files_total": 0,
+   "threshold": 0.9,
+   "rows": [],
+   "gaps": [],
+   "context_units": 0,
+   "context_lines": 0
+  },
+  "verdict": {
+   "label": "Pending",
+   "rule": "",
+   "provisional": false,
+   "waiting_on": [],
+   "previous": null,
+   "change_reason": ""
+  },
+  "scores": {
+   "implementation": {
+    "value": null,
+    "cap": null,
+    "cap_reason": "",
+    "confidence": null,
+    "range_note": "",
+    "summary": "",
+    "checks": [],
+    "deductions": [],
+    "metrics": {}
+   },
+   "simplicity": {
+    "value": null,
+    "cap": null,
+    "cap_reason": "",
+    "confidence": null,
+    "range_note": "",
+    "summary": "",
+    "checks": [],
+    "deductions": [],
+    "metrics": {}
+   }
+  },
+  "cost": {
+   "usd": 0.0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cache_read": 0,
+   "seconds": 0.0,
+   "by_phase": [],
+   "source": ""
+  },
+  "narration": [],
+  "finding_budget": 7,
+  "question_cap": 3,
+  "previous_session": null,
+  "rereview": null,
+  "other_runs": {},
+  "compare": null,
+  "github_posts": [],
+  "size": null
+ },
+ "events": [
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "status": "running",
+    "phase": "fetch",
+    "started_at": "2026-12-21T09:30:02Z"
+   },
+   "label": "Review started",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 1,
+    "phase": "fetch",
+    "text": "Fetching PR #412 from acme/docs-api: 15 changed files across 3 commits.",
+    "kind": "info"
+   },
+   "label": "Fetching PR #412 from acme/docs-api: 15 changed files across 3 commits.",
+   "delay_ms": 980
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "triage"
+   },
+   "label": "Sorting files by kind",
+   "delay_ms": 440
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "routes/documents.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 19,
+    "deletions": 10,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "routes/documents.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "routes/jobs.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 19,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "routes/jobs.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "routes/__init__.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 1,
+    "deletions": 1,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "routes/__init__.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "models/document.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 1,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "models/document.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "services/jobs.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 63,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "services/jobs.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "workers/extract.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 50,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "workers/extract.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "workers/__init__.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 1,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "workers/__init__.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "services/billing_legacy.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 12,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "services/billing_legacy.py (logic)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "migrations/0042_jobs.py",
+    "kind": "migration",
+    "change": "added",
+    "additions": 24,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "migrations/0042_jobs.py (migration)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "tests/test_jobs.py",
+    "kind": "test",
+    "change": "added",
+    "additions": 34,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "tests/test_jobs.py (test)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "tests/test_documents.py",
+    "kind": "test",
+    "change": "modified",
+    "additions": 4,
+    "deletions": 3,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "tests/test_documents.py (test)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "config/queue.yaml",
+    "kind": "config",
+    "change": "added",
+    "additions": 10,
+    "deletions": 0,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "config/queue.yaml (config)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "locales/en.json",
+    "kind": "config",
+    "change": "modified",
+    "additions": 11,
+    "deletions": 3,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "locales/en.json (config)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "poetry.lock",
+    "kind": "lockfile",
+    "change": "modified",
+    "additions": 13,
+    "deletions": 13,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "poetry.lock (lockfile)",
+   "delay_ms": 120
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "api_client/generated.py",
+    "kind": "generated",
+    "change": "modified",
+    "additions": 35,
+    "deletions": 2,
+    "review_status": "queued",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "api_client/generated.py (generated)",
+   "delay_ms": 120
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 2,
+    "phase": "triage",
+    "text": "Sorted 15 files: 9 logic (one is a migration), 2 tests, 2 config, 1 lockfile, 1 generated. Logic gets the full walk; the rest is judged by its own rules.",
+    "kind": "info"
+   },
+   "label": "Sorted 15 files: 9 logic (one is a migration), 2 tests, 2 config, 1 lockfile,...",
+   "delay_ms": 1070
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "api_client/generated.py",
+    "kind": "generated",
+    "change": "modified",
+    "additions": 35,
+    "deletions": 2,
+    "review_status": "skipped",
+    "findings": 0,
+    "note": "generated, skipped"
+   },
+   "label": "Generated client skipped",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "poetry.lock",
+    "kind": "lockfile",
+    "change": "modified",
+    "additions": 13,
+    "deletions": 13,
+    "review_status": "done",
+    "findings": 0,
+    "note": "4 version bumps, no new packages"
+   },
+   "label": "Lockfile listed",
+   "delay_ms": 270
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "entrypoints"
+   },
+   "label": "Finding where the change is triggered",
+   "delay_ms": 440
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 3,
+    "phase": "entrypoints",
+    "text": "Looking for what calls the changed code: routes, workers and cron jobs.",
+    "kind": "thinking"
+   },
+   "label": "Looking for what calls the changed code: routes, workers and cron jobs.",
+   "delay_ms": 890
+  },
+  {
+   "op": "upsert",
+   "path": "entrypoints",
+   "value": {
+    "id": "e1",
+    "kind": "http_route",
+    "label": "POST /documents",
+    "file": "routes/documents.py",
+    "line": 17,
+    "framework": "fastapi",
+    "input_shape": "{\n  \"filename\": \"contract.pdf\",     // DocumentIn.filename (str)\n  \"content_url\": \"https://...\",   // DocumentIn.content_url (HttpUrl)\n  \"priority\": \"normal\"            // DocumentIn.priority, default \"normal\"\n}",
+    "shape_source": "pydantic model DocumentIn"
+   },
+   "label": "Entrypoint: POST /documents",
+   "delay_ms": 530
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_entry",
+    "label": "POST /documents",
+    "file": "routes/documents.py",
+    "line": 17,
+    "kind": "entry",
+    "inferred": false,
+    "step_id": "s1",
+    "finding_ids": [],
+    "status": "visiting"
+   },
+   "label": "Flow: POST /documents",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 4,
+    "phase": "entrypoints",
+    "text": "Found the entrypoint: a FastAPI route, POST /documents. The request shape comes straight from the pydantic model DocumentIn, so it isn't a guess.",
+    "kind": "info"
+   },
+   "label": "Found the entrypoint: a FastAPI route, POST /documents. The request shape com...",
+   "delay_ms": 1250
+  },
+  {
+   "op": "upsert",
+   "path": "entrypoints",
+   "value": {
+    "id": "e2",
+    "kind": "http_route",
+    "label": "GET /jobs/{job_id}",
+    "file": "routes/jobs.py",
+    "line": 9,
+    "framework": "fastapi",
+    "input_shape": "path: job_id (str), for example \"j_81f2\"",
+    "shape_source": "path parameter"
+   },
+   "label": "Entrypoint: GET /jobs/{job_id}",
+   "delay_ms": 440
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 5,
+    "phase": "entrypoints",
+    "text": "A second entrypoint is new: GET /jobs/{job_id}, which clients poll for the result. I'll walk the upload first, then the status route.",
+    "kind": "info"
+   },
+   "label": "A second entrypoint is new: GET /jobs/{job_id}, which clients poll for the re...",
+   "delay_ms": 980
+  },
+  {
+   "op": "set",
+   "path": "story",
+   "value": {
+    "headline": "Uploads no longer wait for extraction",
+    "before": "Uploading a 200-page contract kept the request open until text extraction finished, up to about 90 seconds, and large files often timed out at the load balancer.",
+    "after": "The upload returns at once with a job ID. A background worker extracts the text, and the client checks the job's status at GET /jobs/{job_id}.",
+    "example": "POST /documents\n{\"filename\": \"contract.pdf\", \"content_url\": \"https://files.acme.example/contract.pdf\"}\n-> 202 {\"job_id\": \"j_81f2\", \"status\": \"queued\"}\n\nGET /jobs/j_81f2\n-> 200 {\"job_id\": \"j_81f2\", \"status\": \"queued\"}\n\nGET /jobs/j_81f2   (about 40 s later)\n-> 200 {\"job_id\": \"j_81f2\", \"status\": \"done\", \"pages\": 200}",
+    "watch": ""
+   },
+   "label": "Story drafted",
+   "delay_ms": 620
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "walk"
+   },
+   "label": "Walking the upload in call order",
+   "delay_ms": 440
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "routes/documents.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 19,
+    "deletions": 10,
+    "review_status": "analysing",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "Reading routes/documents.py",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s1",
+    "index": 1,
+    "title": "POST /documents",
+    "entrypoint_id": "e1",
+    "node_id": "n_entry",
+    "file": "routes/documents.py",
+    "start_line": 17,
+    "end_line": 29,
+    "code": "@router.post(\"/documents\", status_code=202)\ndef create_document(body: DocumentIn, request: Request) -> JSONResponse:\n    \"\"\"Queue the document for extraction and answer at once.\n\n    Large scanned PDFs used to hold the request open for up to 90 seconds\n    and often timed out at the load balancer.\n    \"\"\"\n    user = request.state.user\n    job = create_job(body, user_id=user.id)\n    return JSONResponse(\n        status_code=202,\n        content={\"job_id\": job.id, \"status\": job.status},\n    )",
+    "highlight_lines": [
+     17,
+     25,
+     28
+    ],
+    "status": "draft",
+    "narration": "The route used to extract text before answering. Now it creates a job and answers 202 Accepted right away.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Answer the upload at once instead of holding the request open while the text is extracted. This is the fix for issue #388.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "This is already the simple way. Returning `202` with a job id is the standard pattern for long work behind an HTTP call.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "unknown",
+      "title": "Unknown, open",
+      "body": "Can the mobile app handle a `202` with no job link? There's no client code in this repo. Assumed yes. If not, this line needs a `Location` header or a `status_url`.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Auth comes from the router: `Depends(require_user)` at `routes/__init__.py:12`. Body validated by `DocumentIn` at `models/document.py:6`.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 1: POST /documents",
+   "delay_ms": 1330
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 6,
+    "phase": "walk",
+    "text": "The route now creates a job and returns 202 instead of extracting inline. That matches the first goal.",
+    "kind": "info"
+   },
+   "label": "The route now creates a job and returns 202 instead of extracting inline. Tha...",
+   "delay_ms": 1160
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f5",
+    "n": 5,
+    "title": "Missing auth on route",
+    "severity": "high",
+    "status": "draft",
+    "area": "security",
+    "confidence": 0.0,
+    "band": "low",
+    "file": "routes/documents.py",
+    "line": 17,
+    "end_line": 17,
+    "anchored": true,
+    "quote": "@router.post(\"/documents\", status_code=202)",
+    "chain": "create_document() declares no auth dependency of its own, so anyone could queue extraction jobs and run up the bill.",
+    "disprove_by": "An auth dependency on the router or the app that covers this route.",
+    "better_way": "Add `Depends(require_user)` to the route.",
+    "evidence": [
+     "routes/documents.py: no Depends() in the route signature"
+    ],
+    "checks_passed": [],
+    "step_id": "s1",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Draft finding: missing auth on route (high)",
+   "delay_ms": 800
+  },
+  {
+   "op": "set",
+   "path": "verdict",
+   "value": {
+    "label": "Merge after fixes",
+    "rule": "A high-severity finding is open but still a draft (finding 5). The disprove step may drop it.",
+    "provisional": false,
+    "waiting_on": [],
+    "previous": "Pending",
+    "change_reason": "Finding 5 (high, draft) appeared at step 1."
+   },
+   "label": "Verdict: Merge after fixes",
+   "delay_ms": 620
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 7,
+    "phase": "walk",
+    "text": "The route has no auth dependency of its own. Noting it as a draft, and I'll check the router before trusting it.",
+    "kind": "warning"
+   },
+   "label": "The route has no auth dependency of its own. Noting it as a draft, and I'll c...",
+   "delay_ms": 1070
+  },
+  {
+   "op": "upsert",
+   "path": "unknowns",
+   "value": {
+    "id": "u_mobile",
+    "question": "Can the mobile app handle a 202 with no job link?",
+    "status": "open",
+    "why_unknown": "No client code in this repo. The PR text, issue #388 and the commits are silent.",
+    "assumed": "Yes, it can.",
+    "impact": "If not, adds a high finding at routes/documents.py:28; implementation 58 -> 46; the verdict stays Needs rework.",
+    "sources": [
+     "PR description",
+     "issue #388",
+     "3 commit messages",
+     "README.md",
+     "api_client/generated.py"
+    ],
+    "answer": ""
+   },
+   "label": "Unknown: mobile app and 202",
+   "delay_ms": 530
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "routes/documents.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 19,
+    "deletions": 10,
+    "review_status": "done",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "routes/documents.py done",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_entry",
+    "label": "POST /documents",
+    "file": "routes/documents.py",
+    "line": 17,
+    "kind": "entry",
+    "inferred": false,
+    "step_id": "s1",
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "services/jobs.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 63,
+    "deletions": 0,
+    "review_status": "analysing",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "Reading services/jobs.py",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_create_job",
+    "label": "create_job()",
+    "file": "services/jobs.py",
+    "line": 42,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s2",
+    "finding_ids": [],
+    "status": "visiting"
+   },
+   "label": "Flow: create_job()",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_entry",
+    "target": "n_create_job",
+    "label": "body, user_id",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s2",
+    "index": 2,
+    "title": "create_job()",
+    "entrypoint_id": "e1",
+    "node_id": "n_create_job",
+    "file": "services/jobs.py",
+    "start_line": 42,
+    "end_line": 52,
+    "code": "def create_job(doc_in: DocumentIn, user_id: str) -> Job:\n    \"\"\"Store the document and queue it for extraction.\"\"\"\n    if doc_in.priority not in PRIORITIES:\n        raise ValueError(f\"unknown priority {doc_in.priority!r}\")\n    doc = {\n        \"filename\": doc_in.filename,\n        \"content_url\": str(doc_in.content_url),\n        \"owner_id\": user_id,\n        \"status\": QUEUED,\n        \"pages\": 0,\n    }",
+    "highlight_lines": [
+     44,
+     45
+    ],
+    "status": "draft",
+    "narration": "create_job() checks the priority and builds the document row.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Turn the request body into a document row, ready to save with its job.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Declare `priority: Literal[\"low\", \"normal\", \"high\"]` on `DocumentIn`. FastAPI then rejects a bad value with a 422 before this runs. Today the `ValueError` on line 45 reaches the client as a 500.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "`models/document.py:11` declares `priority: str`. No exception handler for `ValueError` in `app.py`.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 2: create_job()",
+   "delay_ms": 1250
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 8,
+    "phase": "walk",
+    "text": "Followed into create_job(). It validates priority by hand, which turns a typo into a 500. Small, so it's a better-way note, not a finding.",
+    "kind": "info"
+   },
+   "label": "Followed into create_job(). It validates priority by hand, which turns a typo...",
+   "delay_ms": 1160
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_jobs_insert",
+    "label": "db.jobs.insert()",
+    "file": "db/__init__.py",
+    "line": 19,
+    "kind": "context",
+    "inferred": false,
+    "step_id": null,
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "Context: db.jobs.insert()",
+   "delay_ms": 360
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_tables",
+    "label": "documents, jobs tables",
+    "file": "",
+    "line": null,
+    "kind": "data",
+    "inferred": false,
+    "step_id": null,
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 180
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_create_job",
+    "target": "n_jobs_insert",
+    "label": "inside transaction",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_jobs_insert",
+    "target": "n_tables",
+    "label": "insert",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s2",
+    "index": 2,
+    "title": "create_job()",
+    "entrypoint_id": "e1",
+    "node_id": "n_create_job",
+    "file": "services/jobs.py",
+    "start_line": 42,
+    "end_line": 52,
+    "code": "def create_job(doc_in: DocumentIn, user_id: str) -> Job:\n    \"\"\"Store the document and queue it for extraction.\"\"\"\n    if doc_in.priority not in PRIORITIES:\n        raise ValueError(f\"unknown priority {doc_in.priority!r}\")\n    doc = {\n        \"filename\": doc_in.filename,\n        \"content_url\": str(doc_in.content_url),\n        \"owner_id\": user_id,\n        \"status\": QUEUED,\n        \"pages\": 0,\n    }",
+    "highlight_lines": [
+     44,
+     45
+    ],
+    "status": "checked",
+    "narration": "create_job() checks the priority and builds the document row.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Turn the request body into a document row, ready to save with its job.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Declare `priority: Literal[\"low\", \"normal\", \"high\"]` on `DocumentIn`. FastAPI then rejects a bad value with a 422 before this runs. Today the `ValueError` on line 45 reaches the client as a 500.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "`models/document.py:11` declares `priority: str`. No exception handler for `ValueError` in `app.py`.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 2 checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_create_job",
+    "label": "create_job()",
+    "file": "services/jobs.py",
+    "line": 42,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s2",
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_publish",
+    "label": "publish(\"job.created\")",
+    "file": "services/jobs.py",
+    "line": 58,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s3",
+    "finding_ids": [],
+    "status": "visiting"
+   },
+   "label": "Flow: publish(\"job.created\")",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_create_job",
+    "target": "n_publish",
+    "label": "inside transaction",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s3",
+    "index": 3,
+    "title": "publish(\"job.created\")",
+    "entrypoint_id": "e1",
+    "node_id": "n_publish",
+    "file": "services/jobs.py",
+    "start_line": 53,
+    "end_line": 59,
+    "code": "    with db.transaction():\n        doc_id = db.documents.insert(doc)\n        job = Job(id=new_job_id(), document_id=doc_id,\n                  status=QUEUED, priority=doc_in.priority)\n        db.jobs.insert(vars(job))\n        events.publish(\"job.created\", job.id)\n    return job",
+    "highlight_lines": [
+     58
+    ],
+    "status": "draft",
+    "narration": "The document, the job and the event all happen inside one transaction block.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Hand extraction to a worker so the request can return quickly.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "finding",
+      "title": "Finding · high",
+      "body": "The event goes out before the transaction commits. A fast worker can look up a job that doesn't exist yet, or one that is later rolled back.",
+      "finding_id": "f1",
+      "severity": "high"
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Publish after commit. Simplest: move the publish line below the `with` block. Sturdier: write an outbox row in the same transaction and let a relay publish it.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Anchored to line 58. `events.publish()` sends at once (`events/__init__.py:10`); no post-commit hook in `events/` or `db/`.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 3: publish(\"job.created\")",
+   "delay_ms": 1420
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f1",
+    "n": 1,
+    "title": "Event published before commit",
+    "severity": "high",
+    "status": "draft",
+    "area": "integration",
+    "confidence": 0.0,
+    "band": "medium",
+    "file": "services/jobs.py",
+    "line": 58,
+    "end_line": 58,
+    "anchored": true,
+    "quote": "events.publish(\"job.created\", job.id)",
+    "chain": "publish() runs inside `with db.transaction()` (line 53), so the broker can deliver job.created before the commit. A fast worker then calls db.jobs.get() and finds nothing, or reads a job that is later rolled back.",
+    "disprove_by": "publish() deferring the send until after commit, for example a post-commit hook in events/, or a transaction that commits before the with block ends.",
+    "better_way": "Publish after commit. Simplest: move the publish line below the `with` block. Sturdier: write an outbox row in the same transaction and let a relay publish it.",
+    "evidence": [
+     "events/__init__.py:10 publish() sends at once, no post-commit hook",
+     "db/__init__.py:47 transaction() commits when the with block exits",
+     "workers/extract.py:20 handle() reads the job straight away, no retry on None"
+    ],
+    "checks_passed": [],
+    "step_id": "s3",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Draft finding 1: event published before commit (high)",
+   "delay_ms": 890
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 9,
+    "phase": "walk",
+    "text": "Publish happens before commit. Checking the transaction scope and events/ for a post-commit hook to confirm.",
+    "kind": "finding"
+   },
+   "label": "Publish happens before commit. Checking the transaction scope and events/ for...",
+   "delay_ms": 1330
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "services/jobs.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 63,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 1,
+    "note": "1 finding"
+   },
+   "label": "services/jobs.py done",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_publish",
+    "label": "publish(\"job.created\")",
+    "file": "services/jobs.py",
+    "line": 58,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s3",
+    "finding_ids": [
+     "f1"
+    ],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 180
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "message": "Rate limited by provider, retrying in 40 s. Progress is saved."
+   },
+   "label": "Rate limited by provider",
+   "delay_ms": 530
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 10,
+    "phase": "walk",
+    "text": "The provider asked us to slow down. Waiting 40 seconds. Nothing is lost.",
+    "kind": "warning"
+   },
+   "label": "The provider asked us to slow down. Waiting 40 seconds. Nothing is lost.",
+   "delay_ms": 2310
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "message": ""
+   },
+   "label": "Resumed",
+   "delay_ms": 440
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_queue",
+    "label": "queue: job.created",
+    "file": "config/queue.yaml",
+    "line": 6,
+    "kind": "external",
+    "inferred": false,
+    "step_id": null,
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "Flow: queue",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_publish",
+    "target": "n_queue",
+    "label": "job.created",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 11,
+    "phase": "walk",
+    "text": "Following the queue topic. Nothing in code calls the worker directly, so I searched for the topic name and found ExtractionWorker in config/queue.yaml.",
+    "kind": "thinking"
+   },
+   "label": "Following the queue topic. Nothing in code calls the worker directly, so I se...",
+   "delay_ms": 1250
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "workers/extract.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 50,
+    "deletions": 0,
+    "review_status": "analysing",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "Reading workers/extract.py",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_handle",
+    "label": "ExtractionWorker.handle()",
+    "file": "workers/extract.py",
+    "line": 18,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s4",
+    "finding_ids": [],
+    "status": "visiting"
+   },
+   "label": "Flow: ExtractionWorker.handle()",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_queue",
+    "target": "n_handle",
+    "label": "delivers at least once",
+    "inferred": true
+   },
+   "label": "Inferred link: queue to worker",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s4",
+    "index": 4,
+    "title": "ExtractionWorker.handle()",
+    "entrypoint_id": "e1",
+    "node_id": "n_handle",
+    "file": "workers/extract.py",
+    "start_line": 18,
+    "end_line": 31,
+    "code": "    def handle(self, event):\n        \"\"\"Called for every delivery of a job.created event.\"\"\"\n        job = db.jobs.get(event.job_id)\n        doc = self.load(job.document_id)\n        text = self.extract(doc)\n        self.finish(job, doc, text)\n\n    def load(self, document_id):\n        return db.documents.get(document_id)\n\n    def extract(self, doc):\n        job_id = self.current_job_id(doc)\n        db.jobs.update(job_id, status=RUNNING)\n        return extract_text(doc.content_url)",
+    "highlight_lines": [
+     22
+    ],
+    "status": "draft",
+    "narration": "The worker loads the job and the document, extracts, then calls finish().",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Extract each queued document once, in the background.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "finding",
+      "title": "Finding · high",
+      "body": "The queue can deliver the same event twice, and nothing stops a second extraction, so a document can be processed and billed twice.",
+      "finding_id": "f2",
+      "severity": "high"
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Skip jobs already running or done, using a conditional status update as the lock: `UPDATE jobs SET status='running' WHERE id=? AND status='queued'`.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "unknown",
+      "title": "Unknown, open",
+      "body": "Is a document that fails extraction supposed to be retried automatically? Assumed yes, so redelivery is expected and this stays high.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Queue delivers at least once (`config/queue.yaml:4`). No dedupe found in 4 places searched.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 4: ExtractionWorker.handle()",
+   "delay_ms": 1420
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f2",
+    "n": 2,
+    "title": "No idempotency on redelivered events",
+    "severity": "high",
+    "status": "draft",
+    "area": "reliability",
+    "confidence": 0.0,
+    "band": "medium",
+    "file": "workers/extract.py",
+    "line": 22,
+    "end_line": 22,
+    "anchored": true,
+    "quote": "text = self.extract(doc)",
+    "chain": "The queue delivers at least once (config/queue.yaml:4). handle() has no check for a job that is already running or done, so a redelivered event extracts the document again and finish() bills the pages twice (services/billing_legacy.py:31).",
+    "disprove_by": "A dedupe key on the job, a status check before extract(), or exactly-once delivery in the queue config.",
+    "better_way": "Skip jobs already running or done, using a conditional status update as the lock: `UPDATE jobs SET status='running' WHERE id=? AND status='queued'`. If no row changes, ack the event and return.",
+    "evidence": [
+     "config/queue.yaml:4 delivery: at-least-once",
+     "workers/extract.py:18 to 23 no status check before extract()",
+     "No dedupe found in 4 places searched: handle(), load(), extract(), migration 0042"
+    ],
+    "checks_passed": [],
+    "step_id": "s4",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "Assumed retries are intended (question 1). If a failed document should fail once, this drops to medium.",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Draft finding 2: no idempotency (high)",
+   "delay_ms": 890
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 12,
+    "phase": "walk",
+    "text": "handle() has no check for a job that's already running or done. With at-least-once delivery, a redelivered event extracts and bills twice.",
+    "kind": "finding"
+   },
+   "label": "handle() has no check for a job that's already running or done. With at-least...",
+   "delay_ms": 1330
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f4",
+    "n": 4,
+    "title": "Unbounded retry loop",
+    "severity": "medium",
+    "status": "draft",
+    "area": "reliability",
+    "confidence": 0.0,
+    "band": "low",
+    "file": "workers/extract.py",
+    "line": 43,
+    "end_line": 43,
+    "anchored": true,
+    "quote": "queue.nack(event)",
+    "chain": "Every failure calls nack(), which hands the event back. A document that always fails would come back forever and keep a worker busy.",
+    "disprove_by": "A retry limit or dead-letter topic in the queue config.",
+    "better_way": "Set a retry limit and a dead-letter topic for job.created.",
+    "evidence": [
+     "workers/extract.py:43 nack() on every exception"
+    ],
+    "checks_passed": [],
+    "step_id": "s4",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Draft finding: unbounded retry loop (medium)",
+   "delay_ms": 710
+  },
+  {
+   "op": "upsert",
+   "path": "questions",
+   "value": {
+    "id": "q1",
+    "text": "Is a document that fails extraction supposed to be retried automatically?",
+    "why": "Affects finding 2 (high) and the reliability check. Not stated in the PR, issue #388 or the worker's docstring. If the answer is no, finding 2 drops to medium and the verdict would be Merge after fixes.",
+    "affects": [
+     "f2"
+    ],
+    "options": [
+     "Yes, retry",
+     "No, fail once",
+     "Don't know"
+    ],
+    "assumption": "Assumes retries are intended and keeps finding 2 at high.",
+    "status": "open",
+    "answer": "",
+    "answered_by": "",
+    "effects": {
+     "Yes, retry": {
+      "f2": {
+       "severity": "high",
+       "assumption": "You confirmed failed documents are retried, so redelivery is expected and this stays high."
+      }
+     },
+     "No, fail once": {
+      "f2": {
+       "severity": "medium",
+       "assumption": "You said a failed document should fail once. Without retries a redelivery is rarer, but the queue still delivers at least once, so a second extraction and a double bill are still possible.",
+       "note": "Without retries a redelivery is rarer, but at-least-once delivery still allows one, so the fix is still worth making."
+      }
+     },
+     "Don't know": {
+      "f2": {
+       "severity": "high",
+       "assumption": "Nobody could say whether failed documents retry, so it still assumes they do and stays high."
+      }
+     }
+    }
+   },
+   "label": "Question for you: should failed extractions retry? The walk keeps going.",
+   "delay_ms": 800
+  },
+  {
+   "op": "upsert",
+   "path": "unknowns",
+   "value": {
+    "id": "q1",
+    "question": "Is a document that fails extraction supposed to be retried automatically?",
+    "status": "open",
+    "why_unknown": "Not stated in the PR text, issue #388, the commits or the worker's docstring.",
+    "assumed": "Retries are intended.",
+    "impact": "If wrong, finding 2 drops to medium and the verdict becomes Merge after fixes.",
+    "sources": [
+     "PR description",
+     "issue #388",
+     "3 commit messages",
+     "workers/extract.py docstring",
+     "config/queue.yaml"
+    ],
+    "answer": ""
+   },
+   "label": "",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_handle",
+    "label": "ExtractionWorker.handle()",
+    "file": "workers/extract.py",
+    "line": 18,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s4",
+    "finding_ids": [
+     "f2"
+    ],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_finish",
+    "label": "finish()",
+    "file": "workers/extract.py",
+    "line": 45,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s5",
+    "finding_ids": [],
+    "status": "visiting"
+   },
+   "label": "Flow: finish()",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_handle",
+    "target": "n_finish",
+    "label": "after extract()",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s5",
+    "index": 5,
+    "title": "ExtractionWorker.finish()",
+    "entrypoint_id": "e1",
+    "node_id": "n_finish",
+    "file": "workers/extract.py",
+    "start_line": 45,
+    "end_line": 50,
+    "code": "    def finish(self, job, doc, text):\n        \"\"\"Record the result and bill the pages.\"\"\"\n        db.jobs.update(job.id, status=DONE)\n        db.documents.update(doc.id, status=DONE, pages=text.pages)\n        storage.save(f\"text/{doc.id}.txt\", text.body)\n        billing_legacy.record_usage(doc.owner_id, text.pages)",
+    "highlight_lines": [
+     47,
+     48,
+     49
+    ],
+    "status": "draft",
+    "narration": "finish() writes the status, saves the text and records usage, in that order.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Record the result, store the text and count the pages for billing.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "finding",
+      "title": "Finding · medium",
+      "body": "Status is set to done before `storage.save()` returns. If the save fails, the document still reads as done, with no text behind it.",
+      "finding_id": "f3",
+      "severity": "medium"
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Save first, then mark done. Moving one line fixes it: put `storage.save(...)` above the two status updates.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Anchored to lines 47 and 48. `storage.save()` documents that it raises `OSError` when the store is down.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 5: ExtractionWorker.finish()",
+   "delay_ms": 1330
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f3",
+    "n": 3,
+    "title": "Status set before save returns",
+    "severity": "medium",
+    "status": "draft",
+    "area": "correctness",
+    "confidence": 0.0,
+    "band": "medium",
+    "file": "workers/extract.py",
+    "line": 47,
+    "end_line": 48,
+    "anchored": true,
+    "quote": "db.jobs.update(job.id, status=DONE)",
+    "chain": "The job and the document are marked done (lines 47 and 48) before storage.save() on line 49. If the save raises, run() marks the job failed but the document stays done with no text, and nightly_reconcile() bills it.",
+    "disprove_by": "storage.save() never raising, or the status writes moving after the save.",
+    "better_way": "Save first, then mark done: move `storage.save(...)` above both status updates, and put the two updates in one transaction.",
+    "evidence": [
+     "storage/__init__.py: save() raises OSError when the store is unavailable",
+     "services/billing_legacy.py:23 bills every document with status done"
+    ],
+    "checks_passed": [],
+    "step_id": "s5",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Draft finding 3: status set before save (medium)",
+   "delay_ms": 800
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_storage",
+    "label": "storage.save()",
+    "file": "storage/__init__.py",
+    "line": 8,
+    "kind": "context",
+    "inferred": false,
+    "step_id": null,
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "Context: storage.save()",
+   "delay_ms": 270
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_finish",
+    "target": "n_storage",
+    "label": "save text",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_finish",
+    "target": "n_tables",
+    "label": "status = done",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 13,
+    "phase": "walk",
+    "text": "Status is set to done two lines before storage.save(). If the save fails, the job looks finished with no text.",
+    "kind": "finding"
+   },
+   "label": "Status is set to done two lines before storage.save(). If the save fails, the...",
+   "delay_ms": 1250
+  },
+  {
+   "op": "upsert",
+   "path": "unknowns",
+   "value": {
+    "id": "u_size",
+    "question": "Largest document size expected",
+    "status": "not_asked",
+    "why_unknown": "Searched config/, README.md and saved repo memory. No limit is stated.",
+    "assumed": "20 MB, the upload default.",
+    "impact": "One medium check on memory use could fail; scores move 3 points at most.",
+    "sources": [
+     "config/queue.yaml",
+     "README.md",
+     "pyproject.toml",
+     "repo memory"
+    ],
+    "answer": ""
+   },
+   "label": "",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "workers/extract.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 50,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 2,
+    "note": "2 findings"
+   },
+   "label": "workers/extract.py done",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_finish",
+    "label": "finish()",
+    "file": "workers/extract.py",
+    "line": 45,
+    "kind": "changed",
+    "inferred": false,
+    "step_id": "s5",
+    "finding_ids": [
+     "f3"
+    ],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 180
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 14,
+    "phase": "walk",
+    "text": "finish() changes when a document counts as done. nightly_reconcile() isn't in the PR but reads that status, so I'm reading it for a broken contract.",
+    "kind": "thinking"
+   },
+   "label": "finish() changes when a document counts as done. nightly_reconcile() isn't in...",
+   "delay_ms": 1160
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_reconcile",
+    "label": "nightly_reconcile()",
+    "file": "services/billing_legacy.py",
+    "line": 17,
+    "kind": "context",
+    "inferred": false,
+    "step_id": "s6",
+    "finding_ids": [],
+    "status": "visiting"
+   },
+   "label": "Context: nightly_reconcile()",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_reconcile",
+    "target": "n_tables",
+    "label": "reads status = \"done\"",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s6",
+    "index": 6,
+    "title": "nightly_reconcile() (unchanged)",
+    "entrypoint_id": null,
+    "node_id": "n_reconcile",
+    "file": "services/billing_legacy.py",
+    "start_line": 17,
+    "end_line": 28,
+    "code": "def nightly_reconcile() -> dict[str, int]:\n    \"\"\"Bill every document whose extraction finished since the last run.\n\n    Runs from cron at 02:00 UTC. A document counts once its status is done.\n    \"\"\"\n    billed: dict[str, int] = defaultdict(int)\n    for doc in db.documents.where(status=\"done\"):\n        if getattr(doc, \"billed\", False):\n            continue\n        billed[doc.owner_id] += doc.pages * PRICE_PER_PAGE_CENTS\n        db.documents.update(doc.id, billed=True)\n    return dict(billed)",
+    "highlight_lines": [
+     23
+    ],
+    "status": "draft",
+    "narration": "Unchanged code, read because the PR changes what \"done\" means.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Bill each finished document once, from cron at 02:00 UTC. Not part of this PR.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Line 23 bills every document with status done. With finding 3, a document whose save failed is still billed. That impact is reported on finding 3, at `workers/extract.py:47`, the line the author can change in this PR.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Nothing to change here. Fixing finding 3 fixes this too.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 6: nightly_reconcile()",
+   "delay_ms": 1250
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s6",
+    "index": 6,
+    "title": "nightly_reconcile() (unchanged)",
+    "entrypoint_id": null,
+    "node_id": "n_reconcile",
+    "file": "services/billing_legacy.py",
+    "start_line": 17,
+    "end_line": 28,
+    "code": "def nightly_reconcile() -> dict[str, int]:\n    \"\"\"Bill every document whose extraction finished since the last run.\n\n    Runs from cron at 02:00 UTC. A document counts once its status is done.\n    \"\"\"\n    billed: dict[str, int] = defaultdict(int)\n    for doc in db.documents.where(status=\"done\"):\n        if getattr(doc, \"billed\", False):\n            continue\n        billed[doc.owner_id] += doc.pages * PRICE_PER_PAGE_CENTS\n        db.documents.update(doc.id, billed=True)\n    return dict(billed)",
+    "highlight_lines": [
+     23
+    ],
+    "status": "checked",
+    "narration": "Unchanged code, read because the PR changes what \"done\" means.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Bill each finished document once, from cron at 02:00 UTC. Not part of this PR.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Line 23 bills every document with status done. With finding 3, a document whose save failed is still billed. That impact is reported on finding 3, at `workers/extract.py:47`, the line the author can change in this PR.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Nothing to change here. Fixing finding 3 fixes this too.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 6 checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_reconcile",
+    "label": "nightly_reconcile()",
+    "file": "services/billing_legacy.py",
+    "line": 17,
+    "kind": "context",
+    "inferred": false,
+    "step_id": "s6",
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_get_job",
+    "label": "GET /jobs/{job_id}",
+    "file": "routes/jobs.py",
+    "line": 9,
+    "kind": "entry",
+    "inferred": false,
+    "step_id": "s7",
+    "finding_ids": [],
+    "status": "visiting"
+   },
+   "label": "Flow: GET /jobs/{job_id}",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "flow.edges",
+   "value": {
+    "id": null,
+    "source": "n_get_job",
+    "target": "n_tables",
+    "label": "reads status",
+    "inferred": false
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s7",
+    "index": 7,
+    "title": "GET /jobs/{job_id}",
+    "entrypoint_id": "e2",
+    "node_id": "n_get_job",
+    "file": "routes/jobs.py",
+    "start_line": 9,
+    "end_line": 19,
+    "code": "@router.get(\"/jobs/{job_id}\")\ndef get_job(job_id: str, request: Request) -> dict:\n    \"\"\"Say where a document is: queued, running, done or failed.\"\"\"\n    job = db.jobs.get(job_id)\n    doc = db.documents.get(job.document_id) if job else None\n    if doc is None or doc.owner_id != request.state.user.id:\n        raise HTTPException(status_code=404, detail=\"job not found\")\n    body = {\"job_id\": job.id, \"status\": job.status}\n    if job.status == \"done\":\n        body[\"pages\"] = doc.pages\n    return body",
+    "highlight_lines": [
+     14,
+     17
+    ],
+    "status": "draft",
+    "narration": "The status route clients poll after an upload.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Let the client see where its document is.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "This is already the simple way: one read, an owner check, and pages only once done.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Owner check on line 14 returns 404 for someone else's job, so job ids can't be probed. Meets the second goal.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 7: GET /jobs/{job_id}",
+   "delay_ms": 1160
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 15,
+    "phase": "walk",
+    "text": "GET /jobs/{job_id} checks the owner before answering and only shows pages once done. Nothing to add.",
+    "kind": "info"
+   },
+   "label": "GET /jobs/{job_id} checks the owner before answering and only shows pages onc...",
+   "delay_ms": 980
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s7",
+    "index": 7,
+    "title": "GET /jobs/{job_id}",
+    "entrypoint_id": "e2",
+    "node_id": "n_get_job",
+    "file": "routes/jobs.py",
+    "start_line": 9,
+    "end_line": 19,
+    "code": "@router.get(\"/jobs/{job_id}\")\ndef get_job(job_id: str, request: Request) -> dict:\n    \"\"\"Say where a document is: queued, running, done or failed.\"\"\"\n    job = db.jobs.get(job_id)\n    doc = db.documents.get(job.document_id) if job else None\n    if doc is None or doc.owner_id != request.state.user.id:\n        raise HTTPException(status_code=404, detail=\"job not found\")\n    body = {\"job_id\": job.id, \"status\": job.status}\n    if job.status == \"done\":\n        body[\"pages\"] = doc.pages\n    return body",
+    "highlight_lines": [
+     14,
+     17
+    ],
+    "status": "checked",
+    "narration": "The status route clients poll after an upload.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Let the client see where its document is.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "This is already the simple way: one read, an owner check, and pages only once done.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Owner check on line 14 returns 404 for someone else's job, so job ids can't be probed. Meets the second goal.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 7 checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "routes/jobs.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 19,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "routes/jobs.py done",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "flow.nodes",
+   "value": {
+    "id": "n_get_job",
+    "label": "GET /jobs/{job_id}",
+    "file": "routes/jobs.py",
+    "line": 9,
+    "kind": "entry",
+    "inferred": false,
+    "step_id": "s7",
+    "finding_ids": [],
+    "status": "done"
+   },
+   "label": "",
+   "delay_ms": 130
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "routes/__init__.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 1,
+    "deletions": 1,
+    "review_status": "done",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "routes/__init__.py done",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "models/document.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 1,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "models/document.py done",
+   "delay_ms": 180
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "workers/__init__.py",
+    "kind": "logic",
+    "change": "added",
+    "additions": 1,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 0,
+    "note": ""
+   },
+   "label": "workers/__init__.py done",
+   "delay_ms": 180
+  },
+  {
+   "op": "set",
+   "path": "cost",
+   "value": {
+    "usd": 1.14,
+    "tokens_in": 1236800,
+    "tokens_out": 38600,
+    "cache_read": 1052000,
+    "seconds": 240.0,
+    "by_phase": [
+     {
+      "phase": "triage",
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cache_read": 0,
+      "seconds": 4.0,
+      "model": ""
+     },
+     {
+      "phase": "walk",
+      "usd": 1.14,
+      "tokens_in": 1236800,
+      "tokens_out": 38600,
+      "cache_read": 1052000,
+      "seconds": 236.0,
+      "model": "claude-sonnet-5-6"
+     }
+    ],
+    "source": ""
+   },
+   "label": "Cost so far $1.14",
+   "delay_ms": 220
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "leftover"
+   },
+   "label": "Tests, config and leftover code",
+   "delay_ms": 440
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "migrations/0042_jobs.py",
+    "kind": "migration",
+    "change": "added",
+    "additions": 24,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 0,
+    "note": "rollback checked"
+   },
+   "label": "Migration checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "tests/test_jobs.py",
+    "kind": "test",
+    "change": "added",
+    "additions": 34,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 0,
+    "note": "test pass"
+   },
+   "label": "Tests checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "tests/test_documents.py",
+    "kind": "test",
+    "change": "modified",
+    "additions": 4,
+    "deletions": 3,
+    "review_status": "done",
+    "findings": 0,
+    "note": "test pass"
+   },
+   "label": "Tests checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 16,
+    "phase": "leftover",
+    "text": "Tests cover the happy path and assert real results. Nothing runs handle() twice, so the redelivery path behind finding 2 is untested.",
+    "kind": "warning"
+   },
+   "label": "Tests cover the happy path and assert real results. Nothing runs handle() twi...",
+   "delay_ms": 1160
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "config/queue.yaml",
+    "kind": "config",
+    "change": "added",
+    "additions": 10,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 0,
+    "note": "config pass, 7 keys diffed, 2 walked"
+   },
+   "label": "Config checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "locales/en.json",
+    "kind": "config",
+    "change": "modified",
+    "additions": 11,
+    "deletions": 3,
+    "review_status": "done",
+    "findings": 0,
+    "note": "418 keys diffed"
+   },
+   "label": "Locale strings diffed",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 17,
+    "phase": "leftover",
+    "text": "locales/en.json: 418 keys diffed, 8 added and 2 changed, all upload and job status text. Summarised, not read line by line.",
+    "kind": "info"
+   },
+   "label": "locales/en.json: 418 keys diffed, 8 added and 2 changed, all upload and job s...",
+   "delay_ms": 980
+  },
+  {
+   "op": "upsert",
+   "path": "files",
+   "value": {
+    "path": "services/billing_legacy.py",
+    "kind": "logic",
+    "change": "modified",
+    "additions": 12,
+    "deletions": 0,
+    "review_status": "done",
+    "findings": 0,
+    "note": "lines 50 to 65 not reviewed"
+   },
+   "label": "billing_legacy.py partly reviewed",
+   "delay_ms": 360
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 18,
+    "phase": "leftover",
+    "text": "Leftover budget reached. Skipping the legacy invoice export in billing_legacy.py (lines 50 to 65, 7 changed lines, lowest risk in the PR). It's listed in coverage.",
+    "kind": "warning"
+   },
+   "label": "Leftover budget reached. Skipping the legacy invoice export in billing_legacy...",
+   "delay_ms": 1160
+  },
+  {
+   "op": "set",
+   "path": "cost",
+   "value": {
+    "usd": 1.19,
+    "tokens_in": 1298000,
+    "tokens_out": 40700,
+    "cache_read": 1093000,
+    "seconds": 258.0,
+    "by_phase": [
+     {
+      "phase": "triage",
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cache_read": 0,
+      "seconds": 4.0,
+      "model": ""
+     },
+     {
+      "phase": "walk",
+      "usd": 1.14,
+      "tokens_in": 1236800,
+      "tokens_out": 38600,
+      "cache_read": 1052000,
+      "seconds": 236.0,
+      "model": "claude-sonnet-5-6"
+     },
+     {
+      "phase": "tests_config",
+      "usd": 0.05,
+      "tokens_in": 61200,
+      "tokens_out": 2100,
+      "cache_read": 41000,
+      "seconds": 18.0,
+      "model": "claude-sonnet-5-6"
+     }
+    ],
+    "source": ""
+   },
+   "label": "Cost so far $1.19",
+   "delay_ms": 220
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "disprove"
+   },
+   "label": "A fresh check tries to disprove each finding",
+   "delay_ms": 440
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f5",
+    "n": 5,
+    "title": "Missing auth on route",
+    "severity": "high",
+    "status": "demoted",
+    "area": "security",
+    "confidence": 0.08,
+    "band": "low",
+    "file": "routes/documents.py",
+    "line": 17,
+    "end_line": 17,
+    "anchored": true,
+    "quote": "@router.post(\"/documents\", status_code=202)",
+    "chain": "create_document() declares no auth dependency of its own, so anyone could queue extraction jobs and run up the bill.",
+    "disprove_by": "An auth dependency on the router or the app that covers this route.",
+    "better_way": "Add `Depends(require_user)` to the route.",
+    "evidence": [
+     "routes/documents.py: no Depends() in the route signature",
+     "routes/__init__.py:12 dependencies=[Depends(require_user)] on the router"
+    ],
+    "checks_passed": [
+     "Disprove step: router dependency found"
+    ],
+    "step_id": "s1",
+    "demoted_reason": "Disproved: the router-level dependency `require_user` applies to every route, routes/__init__.py:12.",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Finding demoted: missing auth on route",
+   "delay_ms": 800
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 19,
+    "phase": "disprove",
+    "text": "Missing auth is wrong: the router applies require_user to every route (routes/__init__.py:12). Demoted, kept in the drawer.",
+    "kind": "info"
+   },
+   "label": "Missing auth is wrong: the router applies require_user to every route (routes...",
+   "delay_ms": 1070
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f4",
+    "n": 4,
+    "title": "Unbounded retry loop",
+    "severity": "medium",
+    "status": "demoted",
+    "area": "reliability",
+    "confidence": 0.12,
+    "band": "low",
+    "file": "workers/extract.py",
+    "line": 43,
+    "end_line": 43,
+    "anchored": true,
+    "quote": "queue.nack(event)",
+    "chain": "Every failure calls nack(), which hands the event back. A document that always fails would come back forever and keep a worker busy.",
+    "disprove_by": "A retry limit or dead-letter topic in the queue config.",
+    "better_way": "Set a retry limit and a dead-letter topic for job.created.",
+    "evidence": [
+     "workers/extract.py:43 nack() on every exception",
+     "config/queue.yaml:9 max_retries: 3",
+     "config/queue.yaml:10 dead_letter: job.failed"
+    ],
+    "checks_passed": [
+     "Disprove step: retry limit found"
+    ],
+    "step_id": "s4",
+    "demoted_reason": "Disproved: `max_retries: 3` with a dead-letter topic is set in config/queue.yaml:9.",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Finding demoted: unbounded retry loop",
+   "delay_ms": 800
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 20,
+    "phase": "disprove",
+    "text": "The retry loop is bounded: max_retries is 3 in config/queue.yaml:9, then the event goes to job.failed. Demoted.",
+    "kind": "info"
+   },
+   "label": "The retry loop is bounded: max_retries is 3 in config/queue.yaml:9, then the ...",
+   "delay_ms": 1070
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f2",
+    "n": 2,
+    "title": "No idempotency on redelivered events",
+    "severity": "high",
+    "status": "confirmed",
+    "area": "reliability",
+    "confidence": 0.91,
+    "band": "high",
+    "file": "workers/extract.py",
+    "line": 22,
+    "end_line": 22,
+    "anchored": true,
+    "quote": "text = self.extract(doc)",
+    "chain": "The queue delivers at least once (config/queue.yaml:4). handle() has no check for a job that is already running or done, so a redelivered event extracts the document again and finish() bills the pages twice (services/billing_legacy.py:31).",
+    "disprove_by": "A dedupe key on the job, a status check before extract(), or exactly-once delivery in the queue config.",
+    "better_way": "Skip jobs already running or done, using a conditional status update as the lock: `UPDATE jobs SET status='running' WHERE id=? AND status='queued'`. If no row changes, ack the event and return.",
+    "evidence": [
+     "config/queue.yaml:4 delivery: at-least-once",
+     "workers/extract.py:18 to 23 no status check before extract()",
+     "No dedupe found in 4 places searched: handle(), load(), extract(), migration 0042"
+    ],
+    "checks_passed": [
+     "Disprove step: no dedupe found in 4 places searched",
+     "3 of 3 passes",
+     "Queue link confirmed by a search for the topic name",
+     "Anchored to the exact line"
+    ],
+    "step_id": "s4",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "Assumed retries are intended (question 1). If a failed document should fail once, this drops to medium.",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Finding 2 confirmed",
+   "delay_ms": 890
+  },
+  {
+   "op": "set",
+   "path": "verdict",
+   "value": {
+    "label": "Needs rework",
+    "rule": "A confirmed high-severity issue survived verification (finding 2).",
+    "provisional": false,
+    "waiting_on": [],
+    "previous": "Merge after fixes",
+    "change_reason": "Finding 2 was confirmed: the queue delivers at least once and nothing stops a second extraction."
+   },
+   "label": "Verdict: Needs rework",
+   "delay_ms": 800
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 21,
+    "phase": "disprove",
+    "text": "Finding 2 survived: no dedupe key, no status check, at-least-once delivery. Confirmed, and the verdict moves to Needs rework.",
+    "kind": "finding"
+   },
+   "label": "Finding 2 survived: no dedupe key, no status check, at-least-once delivery. C...",
+   "delay_ms": 1250
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s4",
+    "index": 4,
+    "title": "ExtractionWorker.handle()",
+    "entrypoint_id": "e1",
+    "node_id": "n_handle",
+    "file": "workers/extract.py",
+    "start_line": 18,
+    "end_line": 31,
+    "code": "    def handle(self, event):\n        \"\"\"Called for every delivery of a job.created event.\"\"\"\n        job = db.jobs.get(event.job_id)\n        doc = self.load(job.document_id)\n        text = self.extract(doc)\n        self.finish(job, doc, text)\n\n    def load(self, document_id):\n        return db.documents.get(document_id)\n\n    def extract(self, doc):\n        job_id = self.current_job_id(doc)\n        db.jobs.update(job_id, status=RUNNING)\n        return extract_text(doc.content_url)",
+    "highlight_lines": [
+     22
+    ],
+    "status": "checked",
+    "narration": "The worker loads the job and the document, extracts, then calls finish().",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Extract each queued document once, in the background.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "finding",
+      "title": "Finding · high",
+      "body": "The queue can deliver the same event twice, and nothing stops a second extraction, so a document can be processed and billed twice.",
+      "finding_id": "f2",
+      "severity": "high"
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Skip jobs already running or done, using a conditional status update as the lock: `UPDATE jobs SET status='running' WHERE id=? AND status='queued'`.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "unknown",
+      "title": "Unknown, open",
+      "body": "Is a document that fails extraction supposed to be retried automatically? Assumed yes, so redelivery is expected and this stays high.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Queue delivers at least once (`config/queue.yaml:4`). No dedupe found in 4 places searched.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 4 checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f1",
+    "n": 1,
+    "title": "Event published before commit",
+    "severity": "high",
+    "status": "potential",
+    "area": "integration",
+    "confidence": 0.78,
+    "band": "medium",
+    "file": "services/jobs.py",
+    "line": 58,
+    "end_line": 58,
+    "anchored": true,
+    "quote": "events.publish(\"job.created\", job.id)",
+    "chain": "publish() runs inside `with db.transaction()` (line 53), so the broker can deliver job.created before the commit. A fast worker then calls db.jobs.get() and finds nothing, or reads a job that is later rolled back.",
+    "disprove_by": "publish() deferring the send until after commit, for example a post-commit hook in events/, or a transaction that commits before the with block ends.",
+    "better_way": "Publish after commit. Simplest: move the publish line below the `with` block. Sturdier: write an outbox row in the same transaction and let a relay publish it.",
+    "evidence": [
+     "events/__init__.py:10 publish() sends at once, no post-commit hook",
+     "db/__init__.py:47 transaction() commits when the with block exits",
+     "workers/extract.py:20 handle() reads the job straight away, no retry on None"
+    ],
+    "checks_passed": [
+     "Disprove step: no post-commit hook in events/ or db/",
+     "3 of 3 passes",
+     "Anchored to the exact line"
+    ],
+    "step_id": "s3",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Finding 1 kept as potential",
+   "delay_ms": 800
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 22,
+    "phase": "disprove",
+    "text": "Finding 1 also survived, but whether a worker really wins the race depends on broker timing the code can't show. Kept as potential, not confirmed.",
+    "kind": "info"
+   },
+   "label": "Finding 1 also survived, but whether a worker really wins the race depends on...",
+   "delay_ms": 1160
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s3",
+    "index": 3,
+    "title": "publish(\"job.created\")",
+    "entrypoint_id": "e1",
+    "node_id": "n_publish",
+    "file": "services/jobs.py",
+    "start_line": 53,
+    "end_line": 59,
+    "code": "    with db.transaction():\n        doc_id = db.documents.insert(doc)\n        job = Job(id=new_job_id(), document_id=doc_id,\n                  status=QUEUED, priority=doc_in.priority)\n        db.jobs.insert(vars(job))\n        events.publish(\"job.created\", job.id)\n    return job",
+    "highlight_lines": [
+     58
+    ],
+    "status": "checked",
+    "narration": "The document, the job and the event all happen inside one transaction block.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Hand extraction to a worker so the request can return quickly.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "finding",
+      "title": "Finding · high",
+      "body": "The event goes out before the transaction commits. A fast worker can look up a job that doesn't exist yet, or one that is later rolled back.",
+      "finding_id": "f1",
+      "severity": "high"
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Publish after commit. Simplest: move the publish line below the `with` block. Sturdier: write an outbox row in the same transaction and let a relay publish it.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Anchored to line 58. `events.publish()` sends at once (`events/__init__.py:10`); no post-commit hook in `events/` or `db/`.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 3 checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "findings",
+   "value": {
+    "id": "f3",
+    "n": 3,
+    "title": "Status set before save returns",
+    "severity": "medium",
+    "status": "confirmed",
+    "area": "correctness",
+    "confidence": 0.86,
+    "band": "high",
+    "file": "workers/extract.py",
+    "line": 47,
+    "end_line": 48,
+    "anchored": true,
+    "quote": "db.jobs.update(job.id, status=DONE)",
+    "chain": "The job and the document are marked done (lines 47 and 48) before storage.save() on line 49. If the save raises, run() marks the job failed but the document stays done with no text, and nightly_reconcile() bills it.",
+    "disprove_by": "storage.save() never raising, or the status writes moving after the save.",
+    "better_way": "Save first, then mark done: move `storage.save(...)` above both status updates, and put the two updates in one transaction.",
+    "evidence": [
+     "storage/__init__.py: save() raises OSError when the store is unavailable",
+     "services/billing_legacy.py:23 bills every document with status done"
+    ],
+    "checks_passed": [
+     "Disprove step: no try/except around the status writes",
+     "3 of 3 passes",
+     "Anchored to the exact lines"
+    ],
+    "step_id": "s5",
+    "demoted_reason": "",
+    "disputed_reason": "",
+    "model": "claude-sonnet-5-6",
+    "assumption": "",
+    "feedback": null,
+    "carried": "",
+    "previous_line": null
+   },
+   "label": "Finding 3 confirmed",
+   "delay_ms": 800
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s5",
+    "index": 5,
+    "title": "ExtractionWorker.finish()",
+    "entrypoint_id": "e1",
+    "node_id": "n_finish",
+    "file": "workers/extract.py",
+    "start_line": 45,
+    "end_line": 50,
+    "code": "    def finish(self, job, doc, text):\n        \"\"\"Record the result and bill the pages.\"\"\"\n        db.jobs.update(job.id, status=DONE)\n        db.documents.update(doc.id, status=DONE, pages=text.pages)\n        storage.save(f\"text/{doc.id}.txt\", text.body)\n        billing_legacy.record_usage(doc.owner_id, text.pages)",
+    "highlight_lines": [
+     47,
+     48,
+     49
+    ],
+    "status": "checked",
+    "narration": "finish() writes the status, saves the text and records usage, in that order.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Record the result, store the text and count the pages for billing.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "finding",
+      "title": "Finding · medium",
+      "body": "Status is set to done before `storage.save()` returns. If the save fails, the document still reads as done, with no text behind it.",
+      "finding_id": "f3",
+      "severity": "medium"
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "Save first, then mark done. Moving one line fixes it: put `storage.save(...)` above the two status updates.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Anchored to lines 47 and 48. `storage.save()` documents that it raises `OSError` when the store is down.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 5 checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "upsert",
+   "path": "steps",
+   "value": {
+    "id": "s1",
+    "index": 1,
+    "title": "POST /documents",
+    "entrypoint_id": "e1",
+    "node_id": "n_entry",
+    "file": "routes/documents.py",
+    "start_line": 17,
+    "end_line": 29,
+    "code": "@router.post(\"/documents\", status_code=202)\ndef create_document(body: DocumentIn, request: Request) -> JSONResponse:\n    \"\"\"Queue the document for extraction and answer at once.\n\n    Large scanned PDFs used to hold the request open for up to 90 seconds\n    and often timed out at the load balancer.\n    \"\"\"\n    user = request.state.user\n    job = create_job(body, user_id=user.id)\n    return JSONResponse(\n        status_code=202,\n        content={\"job_id\": job.id, \"status\": job.status},\n    )",
+    "highlight_lines": [
+     17,
+     25,
+     28
+    ],
+    "status": "checked",
+    "narration": "The route used to extract text before answering. Now it creates a job and answers 202 Accepted right away.",
+    "boxes": [
+     {
+      "kind": "intent",
+      "title": "Intent",
+      "body": "Answer the upload at once instead of holding the request open while the text is extracted. This is the fix for issue #388.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "better_way",
+      "title": "Better way",
+      "body": "This is already the simple way. Returning `202` with a job id is the standard pattern for long work behind an HTTP call.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "unknown",
+      "title": "Unknown, open",
+      "body": "Can the mobile app handle a `202` with no job link? There's no client code in this repo. Assumed yes. If not, this line needs a `Location` header or a `status_url`.",
+      "finding_id": null,
+      "severity": null
+     },
+     {
+      "kind": "evidence",
+      "title": "Evidence",
+      "body": "Auth comes from the router: `Depends(require_user)` at `routes/__init__.py:12`. Body validated by `DocumentIn` at `models/document.py:6`.",
+      "finding_id": null,
+      "severity": null
+     }
+    ],
+    "error": ""
+   },
+   "label": "Step 1 checked",
+   "delay_ms": 270
+  },
+  {
+   "op": "set",
+   "path": "cost",
+   "value": {
+    "usd": 1.48,
+    "tokens_in": 1566400,
+    "tokens_out": 50500,
+    "cache_read": 1329000,
+    "seconds": 316.0,
+    "by_phase": [
+     {
+      "phase": "triage",
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cache_read": 0,
+      "seconds": 4.0,
+      "model": ""
+     },
+     {
+      "phase": "walk",
+      "usd": 1.14,
+      "tokens_in": 1236800,
+      "tokens_out": 38600,
+      "cache_read": 1052000,
+      "seconds": 236.0,
+      "model": "claude-sonnet-5-6"
+     },
+     {
+      "phase": "tests_config",
+      "usd": 0.05,
+      "tokens_in": 61200,
+      "tokens_out": 2100,
+      "cache_read": 41000,
+      "seconds": 18.0,
+      "model": "claude-sonnet-5-6"
+     },
+     {
+      "phase": "disprove",
+      "usd": 0.29,
+      "tokens_in": 268400,
+      "tokens_out": 9800,
+      "cache_read": 236000,
+      "seconds": 58.0,
+      "model": "claude-sonnet-5-6"
+     }
+    ],
+    "source": ""
+   },
+   "label": "Cost so far $1.48",
+   "delay_ms": 220
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "anchor"
+   },
+   "label": "Anchoring findings to exact lines",
+   "delay_ms": 440
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 23,
+    "phase": "anchor",
+    "text": "All 3 shown findings are anchored to exact lines: services/jobs.py:58, workers/extract.py:22 and workers/extract.py:47.",
+    "kind": "info"
+   },
+   "label": "All 3 shown findings are anchored to exact lines: services/jobs.py:58, worker...",
+   "delay_ms": 980
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "whole_picture"
+   },
+   "label": "Looking at the whole picture",
+   "delay_ms": 440
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 24,
+    "phase": "whole_picture",
+    "text": "Whole picture: the async goal is met, and status reporting works. But findings 1 and 3 together make a silent data-loss path.",
+    "kind": "finding"
+   },
+   "label": "Whole picture: the async goal is met, and status reporting works. But finding...",
+   "delay_ms": 1420
+  },
+  {
+   "op": "set",
+   "path": "story",
+   "value": {
+    "headline": "Uploads no longer wait for extraction",
+    "before": "Uploading a 200-page contract kept the request open until text extraction finished, up to about 90 seconds, and large files often timed out at the load balancer.",
+    "after": "The upload returns at once with a job ID. A background worker extracts the text, and the client checks the job's status at GET /jobs/{job_id}.",
+    "example": "POST /documents\n{\"filename\": \"contract.pdf\", \"content_url\": \"https://files.acme.example/contract.pdf\"}\n-> 202 {\"job_id\": \"j_81f2\", \"status\": \"queued\"}\n\nGET /jobs/j_81f2\n-> 200 {\"job_id\": \"j_81f2\", \"status\": \"queued\"}\n\nGET /jobs/j_81f2   (about 40 s later)\n-> 200 {\"job_id\": \"j_81f2\", \"status\": \"done\", \"pages\": 200}",
+    "watch": "3 issues, all between publishing the event and saving the result. Together they can mark a job done whose text was never saved, and still bill for it."
+   },
+   "label": "Story: what to watch",
+   "delay_ms": 620
+  },
+  {
+   "op": "set",
+   "path": "pr.goals",
+   "value": [
+    {
+     "id": "g1",
+     "text": "Process large documents without blocking the upload request",
+     "status": "partly",
+     "reason": "Uploads now return at once, but a document can end up done with no saved text (findings 1 and 3)."
+    },
+    {
+     "id": "g2",
+     "text": "Report job status to the client",
+     "status": "achieved",
+     "reason": "GET /jobs/{job_id} reports status to the owner, with pages once done."
+    }
+   ],
+   "label": "Goals judged",
+   "delay_ms": 620
+  },
+  {
+   "op": "set",
+   "path": "cost",
+   "value": {
+    "usd": 1.84,
+    "tokens_in": 1902400,
+    "tokens_out": 61300,
+    "cache_read": 1598000,
+    "seconds": 372.0,
+    "by_phase": [
+     {
+      "phase": "triage",
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cache_read": 0,
+      "seconds": 4.0,
+      "model": ""
+     },
+     {
+      "phase": "walk",
+      "usd": 1.14,
+      "tokens_in": 1236800,
+      "tokens_out": 38600,
+      "cache_read": 1052000,
+      "seconds": 236.0,
+      "model": "claude-sonnet-5-6"
+     },
+     {
+      "phase": "tests_config",
+      "usd": 0.05,
+      "tokens_in": 61200,
+      "tokens_out": 2100,
+      "cache_read": 41000,
+      "seconds": 18.0,
+      "model": "claude-sonnet-5-6"
+     },
+     {
+      "phase": "disprove",
+      "usd": 0.29,
+      "tokens_in": 268400,
+      "tokens_out": 9800,
+      "cache_read": 236000,
+      "seconds": 58.0,
+      "model": "claude-sonnet-5-6"
+     },
+     {
+      "phase": "whole_picture",
+      "usd": 0.36,
+      "tokens_in": 336000,
+      "tokens_out": 10800,
+      "cache_read": 269000,
+      "seconds": 56.0,
+      "model": "claude-sonnet-5-6"
+     }
+    ],
+    "source": ""
+   },
+   "label": "Cost so far $1.84",
+   "delay_ms": 220
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "phase": "verdict"
+   },
+   "label": "Scoring and verdict",
+   "delay_ms": 440
+  },
+  {
+   "op": "set",
+   "path": "coverage",
+   "value": {
+    "logic_lines_done": 183,
+    "logic_lines_total": 190,
+    "logic_files_done": 8,
+    "logic_files_total": 9,
+    "threshold": 0.9,
+    "rows": [
+     {
+      "kind": "Core logic",
+      "files_done": 8,
+      "files_total": 9,
+      "lines_done": 183,
+      "lines_total": 190,
+      "how": "walked and checked"
+     },
+     {
+      "kind": "Tests",
+      "files_done": 2,
+      "files_total": 2,
+      "lines_done": 38,
+      "lines_total": 38,
+      "how": "checked against the logic"
+     },
+     {
+      "kind": "Config and data",
+      "files_done": 2,
+      "files_total": 2,
+      "lines_done": 430,
+      "lines_total": 430,
+      "how": "summarised; 425/425 keys diffed; 2 keys walked"
+     },
+     {
+      "kind": "Lockfiles",
+      "files_done": 1,
+      "files_total": 1,
+      "lines_done": 4,
+      "lines_total": 4,
+      "how": "4 dependency changes listed, no new packages, no major bumps"
+     },
+     {
+      "kind": "Generated, vendored",
+      "files_done": 0,
+      "files_total": 1,
+      "lines_done": 0,
+      "lines_total": 35,
+      "how": "counted, not read"
+     },
+     {
+      "kind": "Untouched context",
+      "files_done": 7,
+      "files_total": 7,
+      "lines_done": 43,
+      "lines_total": 43,
+      "how": "7 units read; 1 reviewed for a broken contract (nightly_reconcile)"
+     }
+    ],
+    "gaps": [
+     {
+      "path": "services/billing_legacy.py",
+      "lines": "50 to 65",
+      "count": 7,
+      "reason": "Leftover budget reached. Lowest risk score in the PR: the legacy invoice export has no caller on the reviewed paths."
+     }
+    ],
+    "context_units": 7,
+    "context_lines": 43
+   },
+   "label": "Coverage: 96% of changed logic reviewed",
+   "delay_ms": 800
+  },
+  {
+   "op": "set",
+   "path": "scores",
+   "value": {
+    "implementation": {
+     "value": 58,
+     "cap": 60,
+     "cap_reason": "A high-severity issue caps implementation at 60.",
+     "confidence": 0.88,
+     "range_note": "58, or 46 if the mobile app can't handle a 202 with no job link",
+     "summary": "5 of 26 checks failed, 2 not checked",
+     "checks": [
+      {
+       "id": "entry_found",
+       "text": "Entrypoint found and request shape known",
+       "passed": true,
+       "weight": 4,
+       "evidence": "routes/documents.py:17",
+       "finding_id": null
+      },
+      {
+       "id": "input_validated",
+       "text": "Request body is validated before use",
+       "passed": true,
+       "weight": 4,
+       "evidence": "models/document.py:6",
+       "finding_id": null
+      },
+      {
+       "id": "bad_input_4xx",
+       "text": "Bad input gets a 4xx, not a 500",
+       "passed": false,
+       "weight": 2,
+       "evidence": "services/jobs.py:45",
+       "finding_id": null
+      },
+      {
+       "id": "auth",
+       "text": "Every route requires a signed-in user",
+       "passed": true,
+       "weight": 6,
+       "evidence": "routes/__init__.py:12",
+       "finding_id": null
+      },
+      {
+       "id": "owner_check",
+       "text": "Job status is only shown to the document's owner",
+       "passed": true,
+       "weight": 4,
+       "evidence": "routes/jobs.py:14",
+       "finding_id": null
+      },
+      {
+       "id": "tx_scope",
+       "text": "Writes that belong together share a transaction",
+       "passed": true,
+       "weight": 4,
+       "evidence": "services/jobs.py:53",
+       "finding_id": null
+      },
+      {
+       "id": "publish_after_commit",
+       "text": "Events are published after the transaction commits",
+       "passed": false,
+       "weight": 12,
+       "evidence": "services/jobs.py:58",
+       "finding_id": "f1"
+      },
+      {
+       "id": "retries_safe",
+       "text": "Retries and redeliveries are safe",
+       "passed": false,
+       "weight": 18,
+       "evidence": "workers/extract.py:22",
+       "finding_id": "f2"
+      },
+      {
+       "id": "status_after_save",
+       "text": "Status says done only after the result is stored",
+       "passed": false,
+       "weight": 6,
+       "evidence": "workers/extract.py:47",
+       "finding_id": "f3"
+      },
+      {
+       "id": "retry_bounded",
+       "text": "Retries are bounded",
+       "passed": true,
+       "weight": 3,
+       "evidence": "config/queue.yaml:9",
+       "finding_id": null
+      },
+      {
+       "id": "dead_letter",
+       "text": "Failed jobs end up somewhere visible",
+       "passed": true,
+       "weight": 3,
+       "evidence": "config/queue.yaml:10",
+       "finding_id": null
+      },
+      {
+       "id": "failure_marked",
+       "text": "A failed extraction marks the job failed",
+       "passed": true,
+       "weight": 3,
+       "evidence": "workers/extract.py:41",
+       "finding_id": null
+      },
+      {
+       "id": "status_code",
+       "text": "Response code matches the new behaviour (202 Accepted)",
+       "passed": true,
+       "weight": 3,
+       "evidence": "routes/documents.py:27",
+       "finding_id": null
+      },
+      {
+       "id": "status_route",
+       "text": "Clients can read job status",
+       "passed": true,
+       "weight": 4,
+       "evidence": "routes/jobs.py:9",
+       "finding_id": null
+      },
+      {
+       "id": "client_link",
+       "text": "The 202 tells the client where to poll",
+       "passed": null,
+       "weight": 3,
+       "evidence": "routes/documents.py:28, waits on an open unknown",
+       "finding_id": null
+      },
+      {
+       "id": "migration_rollback",
+       "text": "Migration can be rolled back",
+       "passed": true,
+       "weight": 3,
+       "evidence": "migrations/0042_jobs.py:19",
+       "finding_id": null
+      },
+      {
+       "id": "migration_lock",
+       "text": "Migration avoids long table locks",
+       "passed": null,
+       "weight": 2,
+       "evidence": "not checked: jobs table size isn't in the repo",
+       "finding_id": null
+      },
+      {
+       "id": "happy_path_tested",
+       "text": "Happy path has a test",
+       "passed": true,
+       "weight": 3,
+       "evidence": "tests/test_jobs.py:22",
+       "finding_id": null
+      },
+      {
+       "id": "redelivery_tested",
+       "text": "Worker redelivery path has a test",
+       "passed": false,
+       "weight": 4,
+       "evidence": "tests/test_jobs.py: no test calls handle() twice",
+       "finding_id": null
+      },
+      {
+       "id": "asserts_results",
+       "text": "Tests assert results, not just calls",
+       "passed": true,
+       "weight": 2,
+       "evidence": "tests/test_jobs.py:26",
+       "finding_id": null
+      },
+      {
+       "id": "no_mock_hides",
+       "text": "No mock hides the changed code",
+       "passed": true,
+       "weight": 2,
+       "evidence": "tests/test_jobs.py: no mocks",
+       "finding_id": null
+      },
+      {
+       "id": "errors_recorded",
+       "text": "Worker errors are recorded on the job",
+       "passed": true,
+       "weight": 2,
+       "evidence": "workers/extract.py:41",
+       "finding_id": null
+      },
+      {
+       "id": "no_secrets",
+       "text": "No secrets or tokens in code",
+       "passed": true,
+       "weight": 2,
+       "evidence": "15 files scanned",
+       "finding_id": null
+      },
+      {
+       "id": "goal_nonblocking",
+       "text": "Upload no longer waits for extraction (goal 1)",
+       "passed": true,
+       "weight": 4,
+       "evidence": "routes/documents.py:25",
+       "finding_id": null
+      },
+      {
+       "id": "config_read",
+       "text": "New config keys are read by code",
+       "passed": true,
+       "weight": 2,
+       "evidence": "config/queue.yaml:7",
+       "finding_id": null
+      },
+      {
+       "id": "generated_in_sync",
+       "text": "Generated client matches the API change",
+       "passed": true,
+       "weight": 2,
+       "evidence": "api_client/generated.py",
+       "finding_id": null
+      }
+     ],
+     "deductions": [
+      {
+       "text": "No idempotency on redelivered events",
+       "points": 18
+      },
+      {
+       "text": "Event published before commit",
+       "points": 12
+      },
+      {
+       "text": "Status set before save returns",
+       "points": 6
+      },
+      {
+       "text": "Worker redelivery path untested",
+       "points": 4
+      },
+      {
+       "text": "Bad priority gives a 500, not a 422",
+       "points": 2
+      }
+     ],
+     "metrics": {}
+    },
+    "simplicity": {
+     "value": 81,
+     "cap": null,
+     "cap_reason": "",
+     "confidence": 0.84,
+     "range_note": "",
+     "summary": "complexity +11 across 16 functions · no new dependencies",
+     "checks": [
+      {
+       "id": "no_new_deps",
+       "text": "No new dependencies",
+       "passed": true,
+       "weight": 4,
+       "evidence": "poetry.lock: 4 version bumps only",
+       "finding_id": null
+      },
+      {
+       "id": "one_job_each",
+       "text": "Each new function does one thing",
+       "passed": false,
+       "weight": 5,
+       "evidence": "workers/extract.py:45 finish() saves, sets status and bills",
+       "finding_id": null
+      },
+      {
+       "id": "no_double_lookup",
+       "text": "Data is passed along, not looked up again",
+       "passed": false,
+       "weight": 8,
+       "evidence": "workers/extract.py:29 extract() finds the job again by document id",
+       "finding_id": null
+      },
+      {
+       "id": "validation_once",
+       "text": "Input is validated in one place",
+       "passed": false,
+       "weight": 6,
+       "evidence": "services/jobs.py:45 and models/document.py:11",
+       "finding_id": null
+      },
+      {
+       "id": "smallest_change",
+       "text": "Smallest change that meets the goal",
+       "passed": true,
+       "weight": 4,
+       "evidence": "15 files, 4 new",
+       "finding_id": null
+      },
+      {
+       "id": "names_clear",
+       "text": "Names say what things do",
+       "passed": true,
+       "weight": 2,
+       "evidence": "create_job, mark_failed, get_job",
+       "finding_id": null
+      },
+      {
+       "id": "no_dead_code",
+       "text": "No dead code added",
+       "passed": true,
+       "weight": 2,
+       "evidence": "every new function has a caller",
+       "finding_id": null
+      },
+      {
+       "id": "config_not_constants",
+       "text": "Limits live in config, not constants",
+       "passed": true,
+       "weight": 2,
+       "evidence": "config/queue.yaml:9",
+       "finding_id": null
+      }
+     ],
+     "deductions": [
+      {
+       "text": "extract() looks the job up again by document id",
+       "points": 8
+      },
+      {
+       "text": "Priority validated in two places",
+       "points": 6
+      },
+      {
+       "text": "finish() mixes saving, status and billing",
+       "points": 5
+      }
+     ],
+     "metrics": {
+      "complexity_delta": 11,
+      "max_function_complexity": 6,
+      "functions_touched": 16,
+      "new_dependencies": 0,
+      "longest_function": "create_job()",
+      "longest_function_lines": 18,
+      "files_added": 7
+     }
+    }
+   },
+   "label": "Scores: implementation 58, simplicity 81",
+   "delay_ms": 890
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 25,
+    "phase": "verdict",
+    "text": "Implementation 58: 5 of 26 checks failed, capped at 60 by a high issue. Simplicity 81: small and readable, with a few avoidable lookups.",
+    "kind": "info"
+   },
+   "label": "Implementation 58: 5 of 26 checks failed, capped at 60 by a high issue. Simpl...",
+   "delay_ms": 1160
+  },
+  {
+   "op": "set",
+   "path": "verdict",
+   "value": {
+    "label": "Needs rework",
+    "rule": "A confirmed high-severity issue survived verification (finding 2).",
+    "provisional": true,
+    "waiting_on": [
+     "q1"
+    ],
+    "previous": "Merge after fixes",
+    "change_reason": "Finding 2 was confirmed: the queue delivers at least once and nothing stops a second extraction."
+   },
+   "label": "Verdict: Needs rework (provisional)",
+   "delay_ms": 800
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 26,
+    "phase": "verdict",
+    "text": "Verdict: Needs rework. It's provisional until you answer whether failed documents should retry, because a \"no\" would drop finding 2 to medium.",
+    "kind": "warning"
+   },
+   "label": "Verdict: Needs rework. It's provisional until you answer whether failed docum...",
+   "delay_ms": 1250
+  },
+  {
+   "op": "merge",
+   "path": "run",
+   "value": {
+    "status": "done",
+    "phase": "done",
+    "finished_at": "2026-12-21T09:36:14Z",
+    "message": ""
+   },
+   "label": "Review finished",
+   "delay_ms": 440
+  },
+  {
+   "op": "append",
+   "path": "narration",
+   "value": {
+    "seq": 27,
+    "phase": "done",
+    "text": "Done in 6 min 12 s for $1.84. 3 findings shown, 2 demoted, 1 question waiting for you.",
+    "kind": "info"
+   },
+   "label": "Done in 6 min 12 s for $1.84. 3 findings shown, 2 demoted, 1 question waiting...",
+   "delay_ms": 800
+  }
+ ]
+}

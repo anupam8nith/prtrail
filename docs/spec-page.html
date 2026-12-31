@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Review Studio spec</title>
+<meta name="claude:search" content="A product specification for a local, open-source pull request review tool. It explains the problem, the bottlenecks of existing AI review tools with evidence, the full review pipeline as a flowchart, a step-through example of a flowchart that grows as a review walks a feature, mock-ups of the localhost review screens, scope by version, and ranked open decisions. Also called a design spec, PRD or solution brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f1f1f1);--grey:light-dark(#6a6a6a,#a3a3a3);
+--line:light-dark(#e2e2e2,#2b2b2b);--soft:light-dark(#f4f4f4,#171717);--red:light-dark(#e4002b,#ff3b5c);
+--redsoft:light-dark(#fde6ea,#3a0f18);--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#9a6200,#f0b44a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+h1,h2,h3{font-variation-settings:"wdth" 112;font-weight:800;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(28px,4.4vw,40px);padding-top:14px;border-top:6px solid var(--ink)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--red)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(18px,2.2vw,21px);max-width:60ch}
+.note{font-size:13px;color:var(--grey)}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600}
+nav.scroll a:hover{color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:24px;margin-top:8px}
+.fig b{display:block;font-size:clamp(48px,7vw,76px);font-variation-settings:"wdth" 112;font-weight:800;line-height:1;color:var(--red)}
+.fig span{display:block;margin-top:8px;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--grey);margin-top:10px;max-width:60ch}
+svg{max-width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--grey);font-weight:600;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700;width:22%}
+.bars{display:grid;gap:12px;margin:8px 0 6px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.track{display:grid;gap:3px}
+.p,.r{height:12px;background:var(--ink)}.r{background:var(--red)}
+.key{display:flex;gap:18px;font-size:13px;color:var(--grey);flex-wrap:wrap}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;background:var(--ink)}.key i.r2{background:var(--red)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.prim{background:var(--ink);color:var(--bg)}
+#stepLabel{font-weight:700}
+.step{opacity:0;transition:opacity .35s}
+.step.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.step{transition:none}}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.log li{display:none;border-left:4px solid var(--line);padding:4px 0 4px 12px}
+.log li.on{display:block}
+.log li.f{border-left-color:var(--red)}
+.log small{display:block;color:var(--grey);font-size:13px}
+pre{background:var(--soft);padding:12px 14px;font-size:13px;line-height:1.45;margin:0 0 14px;overflow-x:auto}
+.mock{border:2px solid var(--ink);background:var(--bg);font-size:14px}
+.mbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--soft);font-size:13px;flex-wrap:wrap}
+.mbar b{font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.live{color:var(--red);font-weight:700}
+.mgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.mcol{padding:12px;border-right:1px solid var(--line)}
+.mcol:last-child{border-right:0}
+@media(max-width:860px){.mcol{border-right:0;border-bottom:1px solid var(--line)}}
+.mcol h4{margin:0 0 8px;font-size:13px;color:var(--grey);font-weight:600}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.files li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.st{font-family:"Archivo",sans-serif;font-size:12px;padding:1px 6px;border:1px solid var(--line);white-space:nowrap}
+.st.a{border-color:var(--red);color:var(--red)}.st.d{background:var(--soft)}
+.narr{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px}
+.narr li{padding-left:10px;border-left:3px solid var(--line)}
+.narr li.now{border-left-color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:24px}
+.find{border-top:1px solid var(--line);padding:12px}
+.find:first-of-type{border-top:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px;font-size:12px}
+.tag{border:1px solid var(--line);padding:1px 7px}
+.tag.hi{border-color:var(--red);color:var(--red)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts span{border:1px solid var(--ink);padding:4px 10px;font-size:13px;font-weight:600}
+details.drawer{border-top:2px solid var(--ink);padding:10px 12px;background:var(--soft)}
+details.drawer summary{cursor:pointer;font-weight:700;min-height:28px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.score div{padding:14px 12px;border-top:1px solid var(--line)}
+.score div:first-child{border-right:1px solid var(--line)}
+.score b{display:block;font-size:44px;line-height:1;font-variation-settings:"wdth" 112;font-weight:800}
+.verdict{padding:14px 12px}
+.verdict b{display:block;font-size:26px;font-variation-settings:"wdth" 112;font-weight:800;color:var(--warn)}
+.minirow{display:grid;grid-template-columns:120px minmax(0,1fr) 60px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.minirow .t{height:10px;background:var(--soft)}.minirow .t i{display:block;height:100%;background:var(--ink)}
+.minirow .t i.r{background:var(--red)}
+.scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}
+.scope ul{margin:0;padding-left:18px}
+.scope li{margin-bottom:6px}
+.scope h3{border-bottom:3px solid var(--ink);padding-bottom:6px}
+.scope .cut h3{border-color:var(--red)}
+ol.dec{list-style:none;margin:0;padding:0;counter-reset:d}
+ol.dec li{counter-increment:d;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+ol.dec li::before{content:counter(d);font-size:44px;line-height:1;font-weight:800;font-variation-settings:"wdth" 112;color:var(--red)}
+ol.dec q{display:block;font-weight:700;font-size:18px;quotes:none}
+ol.dec .def{margin:6px 0 0}
+ol.dec .why{color:var(--grey);font-size:14px;margin:4px 0 0}
+footer{border-top:6px solid var(--ink)}
+footer ul{padding-left:18px;font-size:14px;columns:2 320px;column-gap:40px}
+footer li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey);font-weight:400}.stack td:empty{display:none}}
+.gframe{max-width:440px;border:2px solid var(--ink);background:var(--bg);font-size:14.5px}
+.ghead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px 8px;z-index:1}
+.gv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gvv{font-weight:800;font-size:18px;color:var(--warn);font-variation-settings:"wdth" 112}
+.gsc{font-size:13px;font-weight:700}
+.gprog{display:flex;gap:12px;font-size:12px;color:var(--grey);margin-top:4px;flex-wrap:wrap}
+.gbar{height:4px;background:var(--soft);margin-top:6px}.gbar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.gs{display:none;padding:12px}.gs.on{display:block}
+.gctl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.bx{border-left:5px solid var(--line);padding:6px 10px;margin:0 0 8px;font-size:13.5px;background:var(--soft)}
+.bl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.bx-intent{border-left-color:var(--ink)}
+.bx-find{border-left-color:var(--red);background:var(--redsoft)}.bx-find .bl{color:var(--red)}
+.bx-better{border-left-color:var(--ok)}.bx-better .bl{color:var(--ok)}
+.bx-unk{border-left-color:var(--warn)}.bx-unk .bl{color:var(--warn)}
+.bx-evid{border-left-color:var(--grey);border-left-style:dashed;background:var(--bg)}
+.legend{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.legend li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start}
+.sw{display:block;width:18px;height:18px;border-left:6px solid;margin-top:2px}
+.feat{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14.5px}.feat li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:start}.vtag{font-size:11px;font-weight:800;border:1.5px solid var(--ink);text-align:center;padding:1px 0;margin-top:2px}.vtag.v2{border-color:var(--grey);color:var(--grey)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#problem">Problem</a><a href="#bottlenecks">Bottlenecks</a><a href="#pipeline">Pipeline</a><a href="#trust">Trust</a><a href="#coverage">Coverage</a><a href="#context">What gets reviewed</a><a href="#ask">Questions to you</a><a href="#walk">Example walk</a><a href="#guided">Guided review</a><a href="#brief">Fix brief</a><a href="#screens">Screens</a><a href="#scope">Scope</a><a href="#features">Features and commands</a><a href="#decisions">Open decisions</a><a href="#sources">Sources</a>
+</nav>
+
+<header class="band">
+<div class="wrap hero">
+<div>
+<p class="note">Draft spec for iteration, December 21, 2026. Figures marked "estimate" are not yet measured.</p>
+<h1>PR Review Studio: review a pull request the way a person reads it</h1>
+<p class="lede">A pip-installed tool that opens a live page on your Mac, starts where the change is triggered, walks the code in call order while you watch, and ends with a rule-based verdict plus two scores you can trace to lines of code.</p>
+<p>It does not post comments by default, it does not grade style, and it never shows a finding it could not anchor to a line or survive an attempt to disprove. Everything it sends leaves your machine only for the model provider you choose.</p>
+<p><a href="#walk">Step through the example walk</a> or jump to the <a href="#decisions">open decisions</a>.</p>
+</div>
+<figure>
+<svg viewBox="0 0 420 380" role="img" aria-label="A review walking a new endpoint: the request enters, flows through changed code, and two findings are pinned where they appear" font-family="Archivo, sans-serif">
+<defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M210 66V96" marker-end="url(#ha)"/><path d="M210 146V176" marker-end="url(#ha)"/>
+<path d="M210 226V256" marker-end="url(#ha)" stroke-dasharray="5 4"/><path d="M210 306V330" marker-end="url(#ha)"/>
+<path d="M300 121H330" marker-end="url(#ha)"/>
+</g>
+<rect x="90" y="16" width="240" height="50" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+<text x="210" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">POST /documents</text>
+<text x="210" y="56" text-anchor="middle" font-size="12" fill="var(--grey)">entrypoint, body: DocumentIn</text>
+<rect x="120" y="96" width="180" height="50" fill="none" stroke="var(--red)" stroke-width="2"/>
+<text x="210" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">create_job()</text>
+<text x="210" y="136" text-anchor="middle" font-size="12" fill="var(--grey)">changed</text>
+<rect x="330" y="104" width="84" height="34" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="372" y="125" text-anchor="middle" font-size="12" fill="var(--grey)">jobs.insert()</text>
+<rect x="120" y="176" width="180" height="50" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="210" y="198" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">publish(job.created)</text>
+<text x="210" y="216" text-anchor="middle" font-size="12" fill="var(--red)">1 finding</text>
+<text x="222" y="247" font-size="12" fill="var(--grey)">queue, edge inferred</text>
+<rect x="100" y="256" width="220" height="50" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="210" y="278" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">ExtractionWorker.handle()</text>
+<text x="210" y="296" text-anchor="middle" font-size="12" fill="var(--red)">1 finding</text>
+<rect x="150" y="330" width="120" height="34" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="210" y="351" text-anchor="middle" font-size="12" fill="var(--grey)">storage.save()</text>
+<circle cx="320" cy="180" r="13" fill="var(--red)"/><text x="320" y="185" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">1</text>
+<circle cx="320" cy="260" r="13" fill="var(--red)"/><text x="320" y="265" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">2</text>
+</svg>
+<figcaption>Red outline: changed code. Grey: unchanged context. Red fill: a finding pinned where it appears. Dashed: a link the model inferred rather than found in code. Sample PR, for illustration.</figcaption>
+</figure>
+</div>
+</header>
+
+<section class="band" id="problem">
+<div class="wrap">
+<h2>Review is now the bottleneck, and people approve code they don't understand</h2>
+<p>AI writes more and bigger pull requests than humans can read. The numbers below come from a 2026 survey of 377 engineers and leaders, run by LeadDev and sponsored by CodeRabbit, so treat them as direction.</p>
+<div class="figs">
+<div class="fig"><b>45%</b><span>name code review their biggest delivery bottleneck</span></div>
+<div class="fig"><b>70%</b><span>don't fully understand the AI-written code they approve</span></div>
+<div class="fig"><b>18%</b><span>say reviewers have enough context to judge blast radius</span></div>
+<div class="fig"><b>0.9 to 19%</b><span>of valid AI review comments led to a code change, against about 60% for human comments (study of 16 GitHub Actions)</span></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="bottlenecks">
+<div class="wrap">
+<h2>Every existing reviewer breaks in the same few places</h2>
+<p>Each row is a documented failure of a shipping tool, and the design decision that answers it.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Bottleneck</th><th>Evidence</th><th>How this design answers it</th></tr></thead>
+<tbody id="btl"></tbody>
+</table>
+</div>
+<div class="two" style="margin-top:36px">
+<div>
+<h3>No tool is both precise and thorough</h3>
+<p>Precision is the share of comments that are real issues; recall is the share of real issues found. In one test run by Augment, a competitor of all of them, every tool traded one for the other. Use these only to see the trade-off, not to rank tools.</p>
+<div class="key"><span><i></i>precision</span><span><i class="r2"></i>recall</span></div>
+<div class="bars" id="pr"></div>
+<p class="note">Source: Augment's vendor-run test, compiled by Git AutoReview, April 2026.</p>
+</div>
+<div>
+<h3>Fixed rules first cut tokens sharply, at a cost in recall</h3>
+<p>Alibaba's open-code-review decides which files and rules apply before the model runs. On the same Claude 4.6 Opus model, its paper reports:</p>
+<div class="bars">
+<div class="bar"><span>Tokens per PR</span><div class="track"><div class="p" style="width:6.8%"></div><div class="r" style="width:100%"></div></div></div>
+<div class="bar"><span>Precision</span><div class="track"><div class="p" style="width:33.9%"></div><div class="r" style="width:7.23%"></div></div></div>
+<div class="bar"><span>Recall</span><div class="track"><div class="p" style="width:20%"></div><div class="r" style="width:28.9%"></div></div></div>
+</div>
+<div class="key"><span><i></i>open-code-review: 385K tokens, 33.9%, 20.0%</span><span><i class="r2"></i>Claude Code: 5,664K tokens, 7.23%, 28.9%</span></div>
+<p class="note" style="margin-top:10px">Source: OpenCodeReview paper, table 3, AACR-Bench (200 PRs). Self-reported.</p>
+<p>That lost recall is why this design keeps rejected findings visible in a "demoted" drawer instead of deleting them.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="pipeline" style="background:var(--soft)">
+<div class="wrap two">
+<figure>
+<svg viewBox="0 0 360 980" role="img" aria-label="The review pipeline from command to verdict, with a fast path for small PRs and a full path that finds entrypoints and walks the code in call order" font-family="Archivo, sans-serif">
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M180 62V82" marker-end="url(#pa)"/><path d="M180 134V154" marker-end="url(#pa)"/><path d="M180 206V228" marker-end="url(#pa)"/>
+<path d="M120 262H80V326" marker-end="url(#pa)"/><path d="M240 262H265V318" marker-end="url(#pa)"/>
+<path d="M265 370V386" marker-end="url(#pa)"/><path d="M265 438V454" marker-end="url(#pa)"/><path d="M265 506V522" marker-end="url(#pa)"/>
+<path d="M80 378V600" marker-end="url(#pa)"/><path d="M265 574V600" marker-end="url(#pa)"/>
+<path d="M180 652V672" marker-end="url(#pa)"/><path d="M180 724V744" marker-end="url(#pa)"/><path d="M180 796V816" marker-end="url(#pa)"/><path d="M180 868V888" marker-end="url(#pa)"/>
+</g>
+<g id="pboxes"></g>
+<polygon points="180,228 240,262 180,296 120,262" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="180" y="259" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Small PR?</text>
+<text x="180" y="275" text-anchor="middle" font-size="11" fill="var(--grey)">about 250 lines</text>
+<text x="96" y="252" text-anchor="middle" font-size="11.5" fill="var(--grey)">yes</text>
+<text x="256" y="252" text-anchor="middle" font-size="11.5" fill="var(--grey)">no</text>
+<line x1="352" y1="10" x2="352" y2="940" stroke="var(--red)" stroke-width="3"/>
+<text x="346" y="470" text-anchor="middle" font-size="12" fill="var(--red)" transform="rotate(-90 346 470)">every step: checkpoint, tokens, cost, time</text>
+</svg>
+<figcaption>Fast path for small PRs, full path for the rest. Each step is saved, so a rate limit pauses the review instead of losing it, and its cost is recorded.</figcaption>
+</figure>
+<div>
+<h2>The pipeline: deterministic where possible, the model only where it matters</h2>
+<p>Fixed rules decide what to look at; the model reasons along the path a request takes; fixed checks decide what gets shown and the verdict.</p>
+<ol id="pipe" style="padding-left:20px"></ol>
+<h3 style="margin-top:24px">Estimates for a 20,000-line PR</h3>
+<p>About <b>$8 to $25</b> and <b>15 to 30 minutes</b> on the Anthropic API, depending on the model mix (estimate from published prices, not measured). Findings stream in riskiest first, so reading starts within seconds.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="trust">
+<div class="wrap">
+<h2>Trust: every finding has to earn its place</h2>
+<p class="lede">No reviewer, human or AI, catches every mistake, and any tool that claims zero errors is overselling. The promise here is narrower and checkable: every claim can be traced to code, and every gap is disclosed with its impact.</p>
+<p>The model proposes. Fixed rules, separate checks and recorded inputs decide what you see, so you can check a finding in seconds and know when to trust the verdict less.</p>
+
+<div class="two" style="margin-top:24px">
+<div>
+<h3>Six rules for a trustworthy finding</h3>
+<ol style="padding-left:20px">
+<li style="margin-bottom:8px"><b>Evidence or it isn't shown.</b> Each finding carries the quoted code, the line it is anchored to, a short chain from input to consequence, and a sentence on what would prove it wrong. A finding missing any of these goes to the demoted drawer.</li>
+<li style="margin-bottom:8px"><b>A separate check tries to disprove it.</b> A fresh pass sees only the finding and the cited code, not the reasoning that produced it, and not which model or run wrote it.</li>
+<li style="margin-bottom:8px"><b>Confidence is measured, not stated.</b> Models are overconfident when they rate themselves, so the label comes from signals: survived the disprove step, votes across passes, agreement across runs, tool evidence such as a type checker. Each band is then checked against labelled PRs and shown with its measured hit rate.</li>
+<li style="margin-bottom:8px"><b>Fixed rubric, recorded inputs.</b> Every review stores a manifest: tool and rubric version, rule packs, prompts (as hashes), model IDs, effort, commit SHAs and budget. Re-running a manifest reproduces the setup. The output can still vary, so the compare view shows exactly how.</li>
+<li style="margin-bottom:8px"><b>Neutral prompts.</b> Findings are shuffled before checking and carry no model names or prior scores, because judges shift with position and presentation cues, in code tasks too.</li>
+<li style="margin-bottom:8px"><b>Your pushback is evidence, not pressure.</b> Models drop correct answers when simply challenged. So Rebut never asks "are you sure?" in the same conversation. A fresh check gets your reason as evidence, and the finding drops only if the code supports your reason. Otherwise it stays, marked "disputed by you".</li>
+</ol>
+</div>
+<div class="mock">
+<div class="mbar"><b>Why this finding</b><span style="margin-left:auto">sample</span></div>
+<div style="padding:12px">
+<p style="margin:0 0 4px;font-weight:700">No idempotency on redelivered events</p>
+<div class="tags"><span class="tag hi">confirmed</span><span class="tag hi">high</span><span class="tag">confidence: high band</span></div>
+<p class="note" style="margin:0 0 10px">High band: real in 86% of cases on the calibration set (target figure, to be measured)</p>
+<pre>workers/extract.py:22
+def handle(self, event):
+    doc = self.load(event.document_id)
+    self.extract(doc)        # runs on every delivery</pre>
+<p style="margin:0 0 4px;font-weight:700;font-size:13px">Chain</p>
+<p style="margin:0 0 10px;font-size:13.5px">Queue delivers at least once (config/queue.yaml:4) → handle() has no check for an already processed job → a redelivered event extracts and bills twice.</p>
+<p style="margin:0 0 4px;font-weight:700;font-size:13px">Would be disproved by</p>
+<p style="margin:0 0 10px;font-size:13.5px">A dedupe key on the job, or exactly-once delivery in the queue config.</p>
+<p style="margin:0 0 4px;font-weight:700;font-size:13px">Checks passed</p>
+<p style="margin:0;font-size:13.5px">Disprove step: no dedupe found in 4 places searched · 3 of 3 passes · also found by run B · anchored to the exact line</p>
+<p class="note" style="margin:10px 0 0">Produced by Sonnet 5.5, medium effort · run manifest #a41f</p>
+</div>
+</div>
+</div>
+
+<div class="two" style="margin-top:40px">
+<figure>
+<svg viewBox="0 0 380 620" role="img" aria-label="Re-review flow: a new run with another model and effort runs blind, then a reconcile step compares it with the earlier run" font-family="Archivo, sans-serif">
+<defs><marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="10" y="8" width="160" height="56" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="90" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Run A (stored)</text>
+<text x="90" y="48" text-anchor="middle" font-size="11" fill="var(--grey)">Sonnet 5.5, medium</text>
+<rect x="210" y="8" width="160" height="56" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="290" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Re-review</text>
+<text x="290" y="48" text-anchor="middle" font-size="11" fill="var(--grey)">you pick model and effort</text>
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<path d="M290 64V96" marker-end="url(#ra)"/>
+<path d="M90 64V80H150V236" stroke-dasharray="5 4" marker-end="url(#ra)"/>
+<path d="M290 160V230" marker-end="url(#ra)"/>
+<path d="M90 160V230" marker-end="url(#ra)"/>
+<path d="M190 300V330" marker-end="url(#ra)"/>
+<path d="M190 386V410H70V430" marker-end="url(#ra)"/><path d="M190 410V430" marker-end="url(#ra)"/><path d="M190 410H310V430" marker-end="url(#ra)"/>
+<path d="M310 486V514" marker-end="url(#ra)"/>
+<path d="M70 486V560H150" marker-end="url(#ra)"/><path d="M190 486V550" marker-end="url(#ra)"/><path d="M310 570H230" marker-end="url(#ra)"/>
+</g>
+<rect x="10" y="96" width="160" height="64" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="90" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Carried over</text>
+<text x="90" y="134" text-anchor="middle" font-size="11" fill="currentColor">your answers, Teach rules,</text>
+<text x="90" y="150" text-anchor="middle" font-size="11" fill="currentColor">your rebut reasons</text>
+<rect x="210" y="96" width="160" height="64" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="290" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Run B, blind</text>
+<text x="290" y="134" text-anchor="middle" font-size="11" fill="currentColor">never sees A's findings</text>
+<text x="290" y="150" text-anchor="middle" font-size="11" fill="currentColor">or A's scores</text>
+<text x="200" y="196" font-size="10.5" fill="var(--grey)">human facts only</text>
+<path d="M170 128H210" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ra)"/>
+<rect x="40" y="236" width="300" height="64" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="190" y="258" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">Reconcile, no model needed first</text>
+<text x="190" y="276" text-anchor="middle" font-size="11" fill="var(--grey)">match findings by anchored lines and category,</text>
+<text x="190" y="292" text-anchor="middle" font-size="11" fill="var(--grey)">a small model only to break ties</text>
+<polygon points="190,330 260,358 190,386 120,358" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="190" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Found by?</text>
+<rect x="10" y="430" width="120" height="56" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="70" y="452" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Both runs</text>
+<text x="70" y="470" text-anchor="middle" font-size="11" fill="var(--grey)">confidence up a step</text>
+<rect x="140" y="430" width="100" height="56" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="190" y="452" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Demoted</text>
+<text x="190" y="470" text-anchor="middle" font-size="11" fill="var(--grey)">in both: stays down</text>
+<rect x="250" y="430" width="120" height="56" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="310" y="452" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">One run only</text>
+<text x="310" y="470" text-anchor="middle" font-size="11" fill="var(--red)">disputed</text>
+<rect x="250" y="514" width="120" height="76" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="310" y="534" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Fresh check</text>
+<text x="310" y="550" text-anchor="middle" font-size="10.5" fill="currentColor">finding and code only,</text>
+<text x="310" y="564" text-anchor="middle" font-size="10.5" fill="currentColor">no run labels,</text>
+<text x="310" y="578" text-anchor="middle" font-size="10.5" fill="currentColor">shuffled order</text>
+<rect x="150" y="550" width="80" height="40" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+<text x="190" y="575" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Compare</text>
+<text x="190" y="612" text-anchor="middle" font-size="11" fill="var(--grey)">Run A stays stored; nothing is overwritten</text>
+</svg>
+<figcaption>Re-review and reconcile. The new run never sees the old findings or scores, so it can't simply agree with them. The earlier review is used afterwards, as a second opinion.</figcaption>
+</figure>
+<div>
+<h3>Re-review with another model or effort</h3>
+<p>You can re-run any review with a different model and effort, for the whole PR or only chosen flows (cheaper). Here is how the earlier review is used, and why.</p>
+<ul>
+<li><b>Run blind first.</b> In a 2026 study of 185,271 judge calls, prior scores shown as context pulled new scores: Claude 4.5 Sonnet's acceptance rate fell 22 points, and the anchor flipped 10% of correct judgments. A warning or step-by-step reasoning did not reliably remove the effect, and the authors' advice is to keep prior results out of the judge's context. That study found the weakest effect on code review, but leaving prior results out costs nothing.</li>
+<li><b>Carry over human facts only.</b> Your answers to questions, Teach rules and the reasons you gave in rebuttals go into the new run, since they are facts from you, not model opinions.</li>
+<li><b>Then reconcile.</b> Findings both runs made move up one confidence step. Findings only one run made are marked disputed and get a fresh check that sees neither run's name nor reasoning, because models tend to favour their own output when they judge it, more so when they were wrong.</li>
+<li><b>Agreement is a hint, not proof.</b> A 265,000-sample study found agreement only weakly predicts being right, and different providers sometimes share the same confident mistake. So agreement raises confidence one step and never turns a finding "confirmed" on its own. Confirmation still needs the disprove step and anchored evidence.</li>
+<li><b>Scores are compared check by check.</b> Each score is a list of yes/no checks, so the compare view shows which checks changed and why, not just two numbers.</li>
+</ul>
+</div>
+</div>
+
+<div class="mock" style="margin-top:32px">
+<div class="mbar"><b>Compare runs</b><span>acme/docs-api #412</span><span style="margin-left:auto">sample data</span></div>
+<div class="scroll">
+<table class="stack" style="font-size:14px">
+<thead><tr><th>&nbsp;</th><th>Run A: Sonnet 5.5, medium</th><th>Run B: Opus 5.5, high</th><th>Reconciled</th></tr></thead>
+<tbody>
+<tr><td>Verdict</td><td>Merge after fixes</td><td>Needs rework</td><td><b>Needs rework</b>: B's extra high finding survived the fresh check</td></tr>
+<tr><td>Implementation</td><td>72</td><td>58</td><td>58. Changed checks: "retries are safe" yes → no; "events after commit" no in both</td></tr>
+<tr><td>Simplicity</td><td>81</td><td>79</td><td>80. Within the 5-point stability target</td></tr>
+<tr><td>Both found</td><td colspan="2">Publish before commit · Status set before save</td><td>Confidence up one step</td></tr>
+<tr><td>Only B</td><td>&nbsp;</td><td>No idempotency on redelivery</td><td>Fresh check: confirmed, shown</td></tr>
+<tr><td>Only A</td><td>Unbounded retry loop</td><td>&nbsp;</td><td>Fresh check: disproved by max_retries=3, demoted</td></tr>
+<tr><td>Carried over</td><td colspan="2">2 answers, 1 Teach rule, 1 rebut reason</td><td>Used as facts in run B</td></tr>
+<tr><td>Cost and time</td><td>$1.84, 6 min</td><td>$5.10, 11 min</td><td>Reconcile $0.22</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<h3 style="margin-top:36px">How we'll know it can be trusted</h3>
+<div class="figs">
+<div class="fig"><b>80%+</b><span>of shown findings judged real by you (the signal ratio), measured on 20 to 30 of your own labelled PRs</span></div>
+<div class="fig"><b>±5</b><span>points or less score change when the same manifest is re-run</span></div>
+<div class="fig"><b>80%+</b><span>verdict agreement with your own call on those PRs</span></div>
+<div class="fig"><b>Beat</b><span>open-code-review's precision on AACR-Bench, with recall reported beside it</span></div>
+</div>
+<p class="note" style="margin-top:12px">All four are targets to measure, not results. Following the same studies, reports will use chance-corrected agreement, and three-pass voting is kept only on high-risk flows, where it pays for itself.</p>
+</div>
+</section>
+
+<section class="band" id="coverage" style="background:var(--soft)">
+<div class="wrap">
+<h2>Coverage and unknowns: every gap is shown, with its impact</h2>
+<p>Each review ends with a report of what was reviewed, as x/y counts and percentages per kind of file, and of what wasn't known, why, and what it could change. Coverage is counted from the tool log of what was actually loaded and checked, never from what the model says it read. Bugbot's "no bugs" after reading 34 of 71 files is the failure this prevents.</p>
+
+<div class="two" style="margin-top:20px">
+<div class="mock">
+<div class="mbar"><b>Coverage</b><span style="margin-left:auto">sample data</span></div>
+<div style="padding:14px 12px 4px">
+<span class="note">Changed logic reviewed</span>
+<b style="display:block;font-size:44px;line-height:1;font-variation-settings:'wdth' 112;font-weight:800">96%</b>
+<span class="note">1,812 / 1,890 lines · 23 / 24 files · verdict allowed (needs 90%)</span>
+</div>
+<div class="scroll" style="padding:0 12px 12px">
+<table class="stack" style="font-size:13.5px">
+<thead><tr><th>Kind</th><th>Files</th><th>Lines</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>Core logic</td><td>23/24 (96%)</td><td>1,812/1,890 (96%)</td><td>walked and checked</td></tr>
+<tr><td>Tests</td><td>9/9 (100%)</td><td>640/640 (100%)</td><td>checked against the logic</td></tr>
+<tr><td>Config and data</td><td>6/6 (100%)</td><td>9,206/9,206 summarised</td><td>418/418 keys diffed; 7 keys walked</td></tr>
+<tr><td>Lockfiles</td><td>2/2 (100%)</td><td>31/31 dependency changes</td><td>listed, 2 major bumps</td></tr>
+<tr><td>Generated, vendored</td><td>0/4</td><td>0/3,100 (skipped)</td><td>counted, not read</td></tr>
+<tr><td>Untouched context</td><td>31 units</td><td>1,240 lines read</td><td>2 reviewed for broken contracts</td></tr>
+</tbody>
+</table>
+<p style="margin:10px 0 0;font-size:13.5px"><b>Not reviewed:</b> <code>services/billing_legacy.py</code> lines 210 to 288 (78 lines). Budget reached; lowest risk score in the PR.</p>
+</div>
+</div>
+
+<div class="mock">
+<div class="mbar"><b>Unknowns</b><span>1 answered · 2 open</span><span style="margin-left:auto;color:var(--warn)">verdict not affected</span></div>
+<div class="find">
+<b>Should a failed extraction be retried?</b>
+<div class="tags"><span class="tag" style="border-color:var(--ok);color:var(--ok)">answered by you, included</span></div>
+<p style="margin:0;font-size:13.5px">"Yes, retry." Used to keep finding 2 at high.</p>
+</div>
+<div class="find">
+<b>Can the mobile app handle a 202 with no job link?</b>
+<div class="tags"><span class="tag hi">asked, not answered</span></div>
+<p style="margin:0 0 4px;font-size:13.5px"><b>Why unknown:</b> no client code in this repo; PR text, issue #388 and commits are silent.</p>
+<p style="margin:0 0 4px;font-size:13.5px"><b>Assumed:</b> yes, it can.</p>
+<p style="margin:0;font-size:13.5px"><b>Impact if wrong:</b> adds a high finding at <code>routes/documents.py:31</code>; implementation 58 → 46; verdict stays Needs rework.</p>
+</div>
+<div class="find">
+<b>Largest document size expected</b>
+<div class="tags"><span class="tag">not asked: low impact</span></div>
+<p style="margin:0 0 4px;font-size:13.5px"><b>Why unknown:</b> searched config, docs/ and saved repo memory; no limit stated.</p>
+<p style="margin:0;font-size:13.5px"><b>Assumed:</b> 20 MB, the upload default. <b>Impact if wrong:</b> one medium check on memory use could fail; scores move 3 points at most.</p>
+</div>
+</div>
+</div>
+
+<div class="two" style="margin-top:32px">
+<div>
+<h3>What "reviewed" means, per kind</h3>
+<ul>
+<li><b>Core logic:</b> a changed line counts only if its unit was loaded into the model's context and its walk or leftover check finished. Seen only as a summary doesn't count.</li>
+<li><b>Tests:</b> a changed test line counts once its file has been mapped to the logic it tests and checked for coverage and real assertions.</li>
+<li><b>Config and data:</b> counted as keys diffed and lines summarised, never as lines reviewed. Promoted keys are counted again as walked.</li>
+<li><b>Lockfiles:</b> counted as dependency changes listed.</li>
+<li><b>Generated and vendored:</b> shown as skipped, kept out of the headline number but never hidden.</li>
+<li><b>Untouched context:</b> lines read, with no percentage, since there is no fixed total.</li>
+</ul>
+</div>
+<div>
+<h3>How coverage and unknowns feed the verdict</h3>
+<ul>
+<li>Below 90% of changed logic lines reviewed, the verdict is <b>Can't judge</b>. Findings still show, with what was missed.</li>
+<li>An open unknown that could flip the verdict makes it <b>provisional</b>, naming the question it waits on.</li>
+<li>An unknown that only moves a score shows the range, for example "58, or 46 if the assumption is wrong".</li>
+<li>Every unknown lists the sources searched, so you can tell "not in the repo" from "not looked for".</li>
+<li>Answered questions are listed as included, with who answered: you, or your AI through you.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="context">
+<div class="wrap">
+<h2>What gets reviewed, what gets read, what gets skipped</h2>
+<p>A 20,000-line PR is mostly not logic. The review sorts every file first, judges each kind by its own rules, then decides how much untouched code around the change it has to read.</p>
+
+<div class="two" style="margin-top:20px">
+<figure>
+<svg viewBox="0 0 400 470" role="img" aria-label="Changed files sorted into five kinds, each judged by its own rules, with behaviour-changing config promoted into the code walk" font-family="Archivo, sans-serif">
+<defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="120" y="8" width="160" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="200" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="currentColor">Changed files</text>
+<text x="200" y="44" text-anchor="middle" font-size="11.5" fill="var(--grey)">path, type, size, markers</text>
+<g fill="none" stroke="currentColor" stroke-width="1.3">
+<path d="M200 52V70H40V92" marker-end="url(#ta)"/><path d="M200 70H120V92" marker-end="url(#ta)"/><path d="M200 70V92" marker-end="url(#ta)"/><path d="M200 70H280V92" marker-end="url(#ta)"/><path d="M200 70H360V92" marker-end="url(#ta)"/>
+</g>
+<g font-size="12" text-anchor="middle">
+<rect x="4" y="92" width="72" height="62" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="40" y="116" font-weight="700" fill="currentColor">Logic</text><text x="40" y="134" fill="var(--grey)">and</text><text x="40" y="148" fill="var(--grey)">migrations</text>
+<rect x="84" y="92" width="72" height="62" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="120" y="116" font-weight="700" fill="currentColor">Tests</text>
+<rect x="164" y="92" width="72" height="62" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="200" y="116" font-weight="700" fill="currentColor">Config</text><text x="200" y="134" fill="var(--grey)">and data</text>
+<rect x="244" y="92" width="72" height="62" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="280" y="116" font-weight="700" fill="currentColor">Lockfiles</text>
+<rect x="324" y="92" width="72" height="62" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="360" y="116" font-weight="700" fill="var(--grey)">Generated</text><text x="360" y="134" fill="var(--grey)">vendored</text>
+</g>
+<g font-size="11" fill="currentColor">
+<text x="6" y="176">entry walk,</text><text x="6" y="190">full review</text>
+<text x="86" y="176">covers the</text><text x="86" y="190">changed</text><text x="86" y="204">branches?</text>
+<text x="166" y="176">key-level</text><text x="166" y="190">diff, never</text><text x="166" y="204">line by line</text>
+<text x="246" y="176">version list,</text><text x="246" y="190">new and major</text><text x="246" y="204">bumps</text>
+<text x="326" y="176" fill="var(--grey)">counted,</text><text x="326" y="190" fill="var(--grey)">not read</text>
+</g>
+<path d="M200 214V250" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ta)"/>
+<polygon points="200,250 290,290 200,330 110,290" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="200" y="285" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Changes behaviour?</text>
+<text x="200" y="302" text-anchor="middle" font-size="11" fill="var(--grey)">key read by code or rule pack</text>
+<path d="M110 290H40V340" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#ta)"/>
+<text x="74" y="282" text-anchor="middle" font-size="11.5" fill="var(--red)">yes</text>
+<path d="M290 290H360V340" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ta)"/>
+<text x="326" y="282" text-anchor="middle" font-size="11.5" fill="var(--grey)">no</text>
+<rect x="4" y="340" width="190" height="66" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="99" y="362" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Promoted into the walk</text>
+<text x="99" y="380" text-anchor="middle" font-size="11" fill="currentColor">flags, env, routes, permissions,</text>
+<text x="99" y="396" text-anchor="middle" font-size="11" fill="currentColor">schemas, limits, prompts</text>
+<rect x="250" y="340" width="146" height="66" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="323" y="362" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Summary only</text>
+<text x="323" y="380" text-anchor="middle" font-size="11" fill="currentColor">"412 keys added</text>
+<text x="323" y="396" text-anchor="middle" font-size="11" fill="currentColor">to i18n/en.json"</text>
+<text x="200" y="440" text-anchor="middle" font-size="11.5" fill="var(--grey)">Only logic lines count toward the 20,000-line limit</text>
+</svg>
+<figcaption>A 9,000-line translation JSON costs a summary, not a review. A one-line change to a timeout or a permission joins the walk at the code that reads it.</figcaption>
+</figure>
+<div>
+<h3>Each kind of file has its own judge</h3>
+<ul>
+<li><b>Logic and migrations:</b> the entrypoint walk and full review. Migrations also get checks for data loss, locking and whether they can be rolled back.</li>
+<li><b>Tests:</b> judged against the changed logic, not read on their own. Does each changed branch have a test that runs it, do the assertions check the result, and does a mock hide the very code that changed.</li>
+<li><b>Config and data:</b> a key-level diff (added, removed, changed keys), never line by line. A key is promoted into the walk when code reads it (a search for the key name finds a use) or a rule pack marks its kind, such as feature flags, environment variables, routes, permissions and CORS, API or database schemas, timeouts and retry limits, queue topics, and prompts or model settings.</li>
+<li><b>Lockfiles:</b> a list of dependency changes, with new packages and major version bumps flagged.</li>
+<li><b>Generated and vendored:</b> found by path and "generated" header markers, counted and skipped. If generated code changed without its source changing, that alone is a finding.</li>
+</ul>
+</div>
+</div>
+
+<div class="two" style="margin-top:40px">
+<figure>
+<svg viewBox="0 0 400 440" role="img" aria-label="Untouched code around the change: callers and callees whose contract changed are reviewed, the rest is read only, dead code is skipped" font-family="Archivo, sans-serif">
+<defs><marker id="ua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<path d="M110 60V96" marker-end="url(#ua)"/>
+<path d="M110 140V176" marker-end="url(#ua)"/>
+<path d="M300 140L230 182" marker-end="url(#ua)"/>
+<path d="M150 224L110 262" marker-end="url(#ua)"/>
+<path d="M210 224L290 262" marker-end="url(#ua)"/>
+</g>
+<rect x="30" y="16" width="160" height="44" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="110" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">POST /refunds</text>
+<text x="110" y="52" text-anchor="middle" font-size="11" fill="var(--grey)">untouched · read only</text>
+<rect x="30" y="96" width="160" height="44" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="110" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">RefundView.post()</text>
+<text x="110" y="132" text-anchor="middle" font-size="11" fill="var(--grey)">untouched · read only</text>
+<rect x="230" y="96" width="160" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="310" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">nightly_reconcile()</text>
+<text x="310" y="132" text-anchor="middle" font-size="11" fill="var(--warn)">untouched · reviewed</text>
+<rect x="90" y="180" width="180" height="44" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+<text x="180" y="200" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">calc_refund()</text>
+<text x="180" y="216" text-anchor="middle" font-size="11" fill="var(--red)">changed: now returns None</text>
+<rect x="30" y="262" width="160" height="44" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="110" y="282" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">get_order()</text>
+<text x="110" y="298" text-anchor="middle" font-size="11" fill="var(--grey)">untouched · signature read</text>
+<rect x="220" y="262" width="170" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="305" y="282" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">apply_fee()</text>
+<text x="305" y="298" text-anchor="middle" font-size="11" fill="var(--warn)">untouched · reviewed</text>
+<rect x="110" y="340" width="180" height="40" fill="none" stroke="var(--grey)" stroke-dasharray="4 4"/>
+<text x="200" y="365" text-anchor="middle" font-size="12.5" fill="var(--grey)" text-decoration="line-through">legacy_refund_v1()</text>
+<text x="200" y="400" text-anchor="middle" font-size="11.5" fill="var(--grey)">no path from any entrypoint, not exported: skipped as dead</text>
+<text x="200" y="425" text-anchor="middle" font-size="11.5" fill="var(--warn)">Reviewed because the None return breaks what they assume</text>
+</svg>
+<figcaption>Sample. The caller nightly_reconcile() was not in the PR, but it adds the refund without a None check, so the review reads it and reports the impact at the changed line.</figcaption>
+</figure>
+<div>
+<h3>Untouched code that is still used</h3>
+<p>The call graph decides what comes in. Everything below is pulled in as context, never as new review scope, and it stays inside a budget.</p>
+<ul>
+<li><b>Pulled in:</b> code on the path from each entrypoint to the change, plus direct callers and callees of changed functions. Two hops on high-risk flows, one hop elsewhere.</li>
+<li><b>Reviewed, not just read:</b> only when the change alters its contract or breaks something it assumes. That means a changed signature, return shape, nullability, raised errors, side effects, ordering or timing, or a config key it reads.</li>
+<li><b>Read only:</b> everything else, at the smallest size that answers the question, usually the signature, the docstring and the lines actually used.</li>
+<li><b>Skipped:</b> code with no path from any entrypoint and no export is treated as dead. If a rule pack says it may be called by name at runtime, it is marked "possibly dead" instead of skipped.</li>
+<li><b>Budget:</b> context gets a fixed share of the review's token budget, about 30% (estimate, to tune), filled riskiest first. What didn't fit is listed.</li>
+</ul>
+<p>A problem found in untouched code is reported as an impact of the change and anchored to the changed line that causes it, because that line is what the author can fix in this PR.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="ask" style="background:var(--soft)">
+<div class="wrap two">
+<figure>
+<svg viewBox="0 0 380 640" role="img" aria-label="How the reviewer decides whether to ask you a question or proceed with a stated assumption" font-family="Archivo, sans-serif">
+<defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="80" y="8" width="220" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="190" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Missing context</text>
+<text x="190" y="44" text-anchor="middle" font-size="11" fill="var(--grey)">"is this change intentional?"</text>
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<path d="M190 52V76" marker-end="url(#qa)"/><path d="M190 152V176" marker-end="url(#qa)"/><path d="M190 252V276" marker-end="url(#qa)"/>
+<path d="M190 352V380" marker-end="url(#qa)"/><path d="M190 424V448" marker-end="url(#qa)"/><path d="M190 492V516" marker-end="url(#qa)"/>
+<path d="M280 114H330V560H252" marker-end="url(#qa)"/>
+<path d="M280 214H330"/><path d="M280 314H330"/>
+</g>
+<polygon points="190,76 280,114 190,152 100,114" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="190" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Would the answer change</text>
+<text x="190" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">a finding or the verdict?</text>
+<polygon points="190,176 280,214 190,252 100,214" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="190" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Not in PR, issue, code,</text>
+<text x="190" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">docs or saved answers?</text>
+<polygon points="190,276 280,314 190,352 100,314" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="190" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Under the question cap?</text>
+<text x="300" y="104" font-size="11" fill="var(--grey)">no</text><text x="300" y="204" font-size="11" fill="var(--grey)">no</text><text x="300" y="304" font-size="11" fill="var(--grey)">no</text>
+<text x="200" y="168" font-size="11" fill="var(--grey)">yes</text><text x="200" y="268" font-size="11" fill="var(--grey)">yes</text><text x="200" y="372" font-size="11" fill="var(--grey)">yes</text>
+<rect x="60" y="380" width="260" height="44" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="190" y="400" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Park the question, keep walking</text>
+<text x="190" y="416" text-anchor="middle" font-size="11" fill="currentColor">affected findings marked "waiting on you"</text>
+<rect x="60" y="448" width="260" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="190" y="468" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">You answer, or paste your AI's answer</text>
+<text x="190" y="484" text-anchor="middle" font-size="11" fill="var(--grey)">options, "don't know", or free text</text>
+<rect x="60" y="516" width="190" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="155" y="536" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Re-check affected findings</text>
+<text x="155" y="552" text-anchor="middle" font-size="11" fill="var(--grey)">only those, not the whole PR</text>
+<rect x="252" y="538" width="120" height="44" fill="var(--bg)" stroke="var(--warn)" stroke-width="1.5"/>
+<text x="312" y="556" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Proceed, assumption</text>
+<text x="312" y="572" text-anchor="middle" font-size="11" fill="var(--warn)">shown on the finding</text>
+<path d="M155 560V590" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#qa)"/>
+<rect x="40" y="590" width="230" height="40" fill="var(--bg)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="155" y="615" text-anchor="middle" font-size="12" fill="currentColor">Remember for this repo (optional)</text>
+</svg>
+<figcaption>The walk never stops for a question. Only the final verdict waits, and it is labelled "provisional" until every open question is answered or skipped.</figcaption>
+</figure>
+<div>
+<h2>The reviewer can ask you, and you or your AI answer</h2>
+<p>Some issues hinge on intent no code can show, such as a business rule or whether a behaviour change was meant. Guessing turns those into false positives or missed bugs, so the review asks, within limits.</p>
+<ul>
+<li><b>It asks only when</b> the answer would change a finding's severity or the verdict, and it isn't already in the PR description, linked issue, commits, code comments, docs, saved repo memory or an earlier answer.</li>
+<li><b>Otherwise it proceeds</b> and writes the assumption on the finding, for example "Assumed refunds after 30 days are not allowed. If that's wrong, this finding drops."</li>
+<li><b>Cap:</b> 3 questions per review by default, grouped, each tied to the findings it affects. Past the cap, it proceeds with stated assumptions.</li>
+<li><b>Answer with your AI:</b> "Copy for my AI" copies the question with the relevant code and PR context, so you can paste it into any assistant and paste the reply back. The answer is shown as yours or your AI's in the record.</li>
+<li><b>After an answer:</b> only the affected findings and flows are re-checked. Skipped or unanswered questions keep their assumption, which the verdict card lists.</li>
+<li><b>Saved:</b> every answer is stored with the review for replay. "Remember for this repo" writes it to the same <code>.prreview/memory.toml</code> as Teach, so the next review doesn't ask again.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band" id="walk">
+<div class="wrap">
+<h2>Watch the flowchart grow as the review walks a feature</h2>
+<p>A sample PR adds asynchronous document extraction. The review finds the entrypoint, works out the request shape, then follows the call path, pinning findings where they appear. Step through it.</p>
+<div class="ctl">
+<button id="prev" type="button">Previous</button>
+<button id="next" type="button" class="prim">Next step</button>
+<button id="all" type="button">Show all</button>
+<span id="stepLabel" aria-live="polite">Step 1 of 6</span>
+</div>
+<div class="two">
+<figure>
+<svg id="wsvg" viewBox="0 0 400 640" role="img" aria-label="Step-by-step flowchart of the sample review" font-family="Archivo, sans-serif">
+<defs><marker id="wa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g class="step" data-s="1">
+<rect x="70" y="10" width="260" height="56" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+<text x="200" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">POST /documents</text>
+<text x="200" y="53" text-anchor="middle" font-size="12" fill="var(--grey)">routes/documents.py:18 · entrypoint</text>
+</g>
+<g class="step" data-s="2">
+<path d="M200 66V100" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#wa)"/>
+<rect x="100" y="100" width="200" height="56" fill="none" stroke="var(--red)" stroke-width="2"/>
+<text x="200" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">create_job(doc)</text>
+<text x="200" y="143" text-anchor="middle" font-size="12" fill="var(--grey)">services/jobs.py:41 · changed</text>
+<path d="M300 128H318" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#wa)"/>
+<rect x="318" y="110" width="78" height="36" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="357" y="132" text-anchor="middle" font-size="12" fill="var(--grey)">jobs.insert()</text>
+</g>
+<g class="step" data-s="3">
+<path d="M200 156V190" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#wa)"/>
+<rect x="90" y="190" width="220" height="56" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="200" y="213" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">publish("job.created")</text>
+<text x="200" y="233" text-anchor="middle" font-size="12" fill="var(--grey)">services/jobs.py:58 · changed</text>
+<circle cx="310" cy="194" r="13" fill="var(--red)"/><text x="310" y="199" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">1</text>
+</g>
+<g class="step" data-s="4">
+<path d="M200 246V290" stroke="currentColor" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#wa)"/>
+<text x="210" y="273" font-size="12" fill="var(--grey)">queue · inferred edge, verified by search</text>
+<rect x="70" y="290" width="260" height="56" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="200" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">ExtractionWorker.handle()</text>
+<text x="200" y="333" text-anchor="middle" font-size="12" fill="var(--grey)">workers/extract.py:22 · changed</text>
+<circle cx="330" cy="294" r="13" fill="var(--red)"/><text x="330" y="299" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">2</text>
+</g>
+<g class="step" data-s="5">
+<path d="M150 346V396" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#wa)"/>
+<path d="M250 346V396" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#wa)"/>
+<rect x="60" y="396" width="140" height="40" fill="var(--soft)" stroke="var(--grey)"/>
+<text x="130" y="421" text-anchor="middle" font-size="12.5" fill="var(--grey)">storage.save()</text>
+<rect x="210" y="396" width="160" height="56" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/>
+<text x="290" y="419" text-anchor="middle" font-size="13.5" font-weight="700" fill="currentColor">update_status()</text>
+<text x="290" y="439" text-anchor="middle" font-size="12" fill="var(--grey)">workers/extract.py:47</text>
+<circle cx="370" cy="400" r="13" fill="var(--red)"/><text x="370" y="405" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">3</text>
+</g>
+<g class="step" data-s="6">
+<rect x="20" y="490" width="360" height="130" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="36" y="516" font-size="14" font-weight="800" fill="currentColor">Whole-picture pass</text>
+<text x="36" y="540" font-size="12.5" fill="currentColor">Goal "process large documents without blocking":</text>
+<text x="36" y="558" font-size="12.5" font-weight="700" fill="var(--warn)">partly achieved</text>
+<text x="36" y="582" font-size="12.5" fill="currentColor">Cross-flow: findings 1 and 3 together can mark a job</text>
+<text x="36" y="600" font-size="12.5" fill="currentColor">done whose document was never saved.</text>
+</g>
+</svg>
+<figcaption>Sample PR and findings, invented for illustration. File and line numbers show the anchoring format.</figcaption>
+</figure>
+<div>
+<h3>Request shape, inferred at step 1</h3>
+<pre>{
+  "filename": "contract.pdf",   // DocumentIn.filename (str)
+  "content_url": "https://...", // DocumentIn.content_url (HttpUrl)
+  "priority": "normal"          // DocumentIn.priority, default "normal"
+}</pre>
+<h3>What the review says at each step</h3>
+<ul class="log" id="wlog">
+<li data-s="1">Found the entrypoint: a new FastAPI route. Request shape taken from the pydantic model <code>DocumentIn</code>.<small>Narration, step 1</small></li>
+<li data-s="2">The route now creates a job and returns 202 instead of extracting inline. Followed into <code>create_job</code>; <code>jobs.insert</code> is unchanged context.<small>Narration, step 2</small></li>
+<li data-s="3" class="f"><b>1. Potential issue, high:</b> the event is published before the database transaction commits, so a worker can pick up a job that doesn't exist yet. <code>services/jobs.py:58</code><small>Survived the disprove step; anchored to line 58</small></li>
+<li data-s="4" class="f"><b>2. Confirmed issue, high:</b> no idempotency check, so a redelivered event extracts the same document twice. <code>workers/extract.py:22</code><small>Queue link inferred by the model, then confirmed by a search for the topic name</small></li>
+<li data-s="5" class="f"><b>3. Confirmed issue, medium:</b> status is set to done before <code>storage.save()</code> returns, so a failed save still reads as done. <code>workers/extract.py:47</code></li>
+<li data-s="6">Whole picture: the async goal is met, but findings 1 and 3 combine into a silent data-loss path. Verdict rule fired: "confirmed high issue" gives <b>Needs rework</b>.<small>Final pass</small></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="guided">
+<div class="wrap">
+<h2>Guided review: the main screen, at your own pace</h2>
+<p class="lede">The review is read like a story, then stepped through in call order. You press Next when you're ready. The verdict, scores, progress and coverage stay pinned on every screen.</p>
+
+<div class="two" style="margin-top:20px">
+<div>
+<div class="gframe" aria-label="Guided review mock-up, sample data">
+<div class="ghead">
+<div class="gv"><span class="gvv">Needs rework</span><span class="gsc">Impl 58 · Simpl 81</span></div>
+<div class="gprog"><span id="gpLabel">Story</span><span>coverage 96%</span><span class="live">● 2 steps ahead</span></div>
+<div class="gbar"><i id="gpBar" style="width:14%"></i></div>
+</div>
+
+<div class="gs on" data-i="0">
+<h3 style="font-size:19px;margin:0 0 8px">Uploads no longer wait for extraction</h3>
+<div class="bx bx-intent"><b class="bl">Before</b>Uploading a 200-page contract kept the request open until text extraction finished, up to about 90 seconds, and large files often timed out.</div>
+<div class="bx bx-intent"><b class="bl">After</b>The upload returns at once with a job ID. A background worker extracts the text, and the client checks the job's status.</div>
+<p style="margin:10px 0 4px;font-weight:700;font-size:13px">A real request through the new code</p>
+<pre style="margin-bottom:8px">POST /documents
+{"filename": "contract.pdf", "content_url": "https://…"}
+→ 202 {"job_id": "j_81f2", "status": "queued"}
+
+GET /jobs/j_81f2
+→ 200 {"status": "done", "pages": 200}</pre>
+<svg viewBox="0 0 360 66" role="img" aria-label="Request to route, job, queue, worker, storage" font-family="Archivo, sans-serif">
+<defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="11" text-anchor="middle" font-weight="700">
+<rect x="2" y="16" width="62" height="32" fill="none" stroke="var(--red)" stroke-width="2"/><text x="33" y="36" fill="currentColor">route</text>
+<rect x="76" y="16" width="62" height="32" fill="none" stroke="var(--red)" stroke-width="2"/><text x="107" y="36" fill="currentColor">job</text>
+<rect x="150" y="16" width="62" height="32" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/><text x="181" y="36" fill="currentColor">publish</text>
+<rect x="224" y="16" width="62" height="32" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/><text x="255" y="36" fill="currentColor">worker</text>
+<rect x="298" y="16" width="60" height="32" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/><text x="328" y="36" fill="currentColor">save</text>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M64 32H74" marker-end="url(#sa)"/><path d="M138 32H148" marker-end="url(#sa)"/><path d="M212 32H222" stroke-dasharray="3 2" marker-end="url(#sa)"/><path d="M286 32H296" marker-end="url(#sa)"/></g>
+</svg>
+<div class="bx bx-find" style="margin-top:8px"><b class="bl">What to watch</b>3 issues, all between publishing the event and saving the result. Together they can mark a job done whose text was never saved.</div>
+</div>
+
+<div class="gs" data-i="1">
+<p class="note" style="margin:0 0 4px">Step 3 of 7 · services/jobs.py:52 to 60</p>
+<h3 style="font-size:19px;margin:0 0 8px">publish("job.created")</h3>
+<pre style="margin-bottom:8px">with db.transaction():
+    job = jobs.insert(doc)
+    events.publish("job.created", job.id)  # line 58
+return job</pre>
+<div class="bx bx-intent"><b class="bl">Intent</b>Hand extraction to a worker so the request can return quickly.</div>
+<div class="bx bx-find"><b class="bl">Finding · high</b>The event goes out before the transaction commits. A fast worker can look up a job that doesn't exist yet, or one that is later rolled back.</div>
+<div class="bx bx-better"><b class="bl">Better way</b>Publish after commit. Simplest: move the publish line below the <code>with</code> block. Sturdier: write an outbox row in the same transaction and let a relay publish it.</div>
+<div class="bx bx-evid"><b class="bl">Evidence</b>Anchored to line 58 · survived the disprove step · found by 3 of 3 passes</div>
+</div>
+
+<div class="gs" data-i="2">
+<p class="note" style="margin:0 0 4px">Step 4 of 7 · workers/extract.py:18 to 31</p>
+<h3 style="font-size:19px;margin:0 0 8px">ExtractionWorker.handle()</h3>
+<pre style="margin-bottom:8px">def handle(self, event):
+    doc = self.load(event.document_id)
+    self.extract(doc)   # line 22</pre>
+<div class="bx bx-intent"><b class="bl">Intent</b>Extract each queued document once, in the background.</div>
+<div class="bx bx-find"><b class="bl">Finding · high</b>The queue can deliver the same event twice, and nothing stops a second extraction, so a document can be processed and billed twice.</div>
+<div class="bx bx-better"><b class="bl">Better way</b>Skip jobs already marked done or in progress, using a conditional status update as the lock: <code>UPDATE jobs SET status='running' WHERE id=? AND status='queued'</code>.</div>
+<div class="bx bx-unk"><b class="bl">Unknown, answered</b>"Should failed extraction be retried?" You said yes, so retries are expected and this stays high.</div>
+<div class="bx bx-evid"><b class="bl">Evidence</b>Queue delivers at least once (config/queue.yaml:4) · no dedupe found in 4 places searched</div>
+</div>
+
+<div class="gctl">
+<button id="gBack" type="button">Back</button>
+<span id="gCount">1 / 3</span>
+<button id="gNext" type="button" class="prim">Next</button>
+</div>
+</div>
+<p class="note" style="margin-top:8px">Mock-up with sample data. Try Next and Back. The real player has one step per node of the flowchart.</p>
+</div>
+
+<div>
+<h3>Colour-coded boxes, always in the same order</h3>
+<ul class="legend">
+<li><span class="sw bx-intent"></span><b>Intent:</b> what the author was trying to do, from the PR text, issue and code.</li>
+<li><span class="sw bx-find"></span><b>Finding:</b> the problem, with its severity.</li>
+<li><span class="sw bx-better"></span><b>Better way:</b> a concrete alternative, or "this is already the simple way".</li>
+<li><span class="sw bx-unk"></span><b>Unknown:</b> a question, answered or open, and its impact.</li>
+<li><span class="sw bx-evid"></span><b>Evidence:</b> anchored line, checks passed, which runs found it.</li>
+</ul>
+<p class="note">Each box is labelled in words too, so it reads without colour.</p>
+
+<h3 style="margin-top:24px">Live and paced at the same time</h3>
+<ul>
+<li>The review keeps running in the background. The player never moves on its own; the header shows how many steps are ready ahead of you.</li>
+<li>Steps not yet through the disprove step are marked "draft, still being checked", so nothing unchecked reads as final.</li>
+<li>If a new finding lands on a step you already passed, a banner says "1 new finding on step 2 since you passed it" with a Go there button, and it joins a Revisit list.</li>
+<li>If the verdict changes while you read, the header shows the old and new verdict and the reason, rather than switching silently.</li>
+<li>A finding demoted after you saw it is struck through with the reason, never removed without a trace.</li>
+</ul>
+
+<h3 style="margin-top:24px">Sessions stay</h3>
+<ul>
+<li>Every review is a saved session. Reopen it any time and resume at the step you left.</li>
+<li>Re-run inside the same session with another model or effort. The new run is blind, then reconciled, and the player marks steps where the runs disagree.</li>
+<li>Your answers, rebuttals, Teach rules and Revisit list stay with the session.</li>
+</ul>
+<div class="mock" style="margin-top:12px">
+<div class="mbar"><b>Your reviews</b></div>
+<div class="find"><b>acme/docs-api #412</b><p class="note" style="margin:2px 0 6px">2 runs · stopped at step 4 of 7 · verdict Needs rework</p><div class="acts" style="margin-top:0"><span>Resume</span><span>Re-run with…</span><span>Compare runs</span></div></div>
+<div class="find"><b>acme/billing #77</b><p class="note" style="margin:2px 0 6px">1 run · finished · verdict Merge</p><div class="acts" style="margin-top:0"><span>Open</span><span>Re-run with…</span></div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="brief" style="background:var(--soft)">
+<div class="wrap">
+<h2>Copy a fix brief for your AI agent</h2>
+<p class="lede">When you agree with a finding, one button copies a ready-to-paste brief for Claude Code, Codex, Cursor or any other coding agent. The brief tells the agent to check the finding and find out why the code was written this way before it proposes a fix, and to change nothing until you say yes.</p>
+
+<div class="two" style="margin-top:20px">
+<div>
+<div class="mock">
+<div class="mbar"><b>Fix brief</b><span style="margin-left:auto">sample</span></div>
+<div style="padding:12px">
+<p style="margin:0 0 8px;font-weight:700">Include</p>
+<ul class="files" style="font-family:inherit;font-size:14px">
+<li><span>☑ No idempotency on redelivered events</span><span class="st a">high</span></li>
+<li><span>☑ Event published before commit</span><span class="st a">high</span></li>
+<li><span>☐ Status set before save returns</span><span class="st">medium</span></li>
+<li><span>☐ Demoted findings</span><span class="st d">off</span></li>
+</ul>
+<p style="margin:12px 0 6px;font-weight:700">Format</p>
+<div class="acts" style="margin-top:0"><span>Markdown prompt</span><span style="opacity:.6">JSON</span></div>
+<p style="margin:12px 0 6px;font-weight:700">Agent</p>
+<div class="acts" style="margin-top:0"><span>Any agent</span><span style="opacity:.6">Claude Code</span><span style="opacity:.6">Codex</span><span style="opacity:.6">Cursor</span></div>
+<div class="ctl" style="margin:14px 0 0"><button type="button" class="prim" id="copyBrief">Copy fix brief (2 findings)</button><span id="copyMsg" class="note" aria-live="polite"></span></div>
+<p class="note" style="margin:8px 0 0">Also on every finding card and in the player as "Copy for my agent", and from the terminal: <code>prtrail brief 412 --findings 1,2</code>.</p>
+</div>
+</div>
+<h3 style="margin-top:24px">What goes in</h3>
+<ul>
+<li><b>Context:</b> repo, PR, base and head commits, the PR's stated goal, the entrypoint and request shape.</li>
+<li><b>Per finding:</b> file and exact lines, quoted code, severity, confidence band, reasoning chain, evidence, and what would disprove it.</li>
+<li><b>Your input:</b> your answers to questions, Teach rules and rebut reasons that touch these findings.</li>
+<li><b>Instructions:</b> verify first, then find the original intent from git blame and log, the linked PR or issue, comments and tests. Report back whether it agrees and why the code is this way, propose fixes with trade-offs, and wait for your yes before editing.</li>
+<li><b>Left out:</b> secrets, environment values and anything you marked private. Code is quoted only where a finding needs it.</li>
+</ul>
+<p>This is the manual version of the v2 bridge, which will hand approved findings to an agent automatically. The brief stays useful with any agent, and nothing runs without you pasting it.</p>
+</div>
+<figure>
+<pre id="briefText" style="max-height:640px;overflow:auto">## Review findings to verify: acme/docs-api PR #412
+Base 3f2a9c1, head 8e41d07. Goal stated in the PR: "process
+large documents without blocking the upload request".
+Entrypoint: POST /documents (body: DocumentIn).
+
+### How to work
+1. Verify each finding against the code at the head commit.
+   It may be wrong. Say so if it is, with the evidence.
+2. Before proposing any fix, find out why the code was written
+   this way: git blame and git log for these lines, the linked
+   PR or issue, nearby comments, and the tests.
+3. Report back to me: agree or disagree, the likely original
+   intent, and one or two fixes with their trade-offs.
+4. Do not change any code until I reply yes.
+
+### Finding 1 of 2: No idempotency on redelivered events
+Severity: high. Confidence: high band (3 of 3 passes, also
+found by a second run).
+Where: workers/extract.py lines 18 to 31, anchored at line 22.
+    def handle(self, event):
+        doc = self.load(event.document_id)
+        self.extract(doc)
+Why: the queue delivers at least once (config/queue.yaml:4).
+handle() has no check for an already processed job, so a
+redelivered event extracts and bills the document twice.
+Evidence: no dedupe key or status check found in handle(),
+load(), extract() or the job model.
+Would be disproved by: a dedupe key on the job, or
+exactly-once delivery in the queue config.
+My input: retries are intended (my answer to the reviewer).
+
+### Finding 2 of 2: Event published before commit
+Severity: high. Confidence: medium band.
+Where: services/jobs.py lines 52 to 60, anchored at line 58.
+    with db.transaction():
+        job = jobs.insert(doc)
+        events.publish("job.created", job.id)
+Why: the event can reach a worker before the transaction
+commits, so the worker may read a missing or rolled-back job.
+Would be disproved by: publish() deferring until after
+commit (for example a post-commit hook in events/).
+
+Generated by prtrail 0.1, review 412 run A, rubric v1.</pre>
+<figcaption>Sample brief as copied. The real one is built from the review's stored evidence, never retyped by a model.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="band" id="screens" style="background:var(--soft)">
+<div class="wrap">
+<h2>The other localhost screens</h2>
+<p>Mock-ups of the views around the guided player. All data is sample data.</p>
+
+<div class="mock" style="margin-top:20px">
+<div class="mbar"><b>Live review</b><span class="live">● walking</span><span>acme/docs-api #412</span><span>Sonnet 5.5 medium, Opus 5.5 high for deep dive</span><span style="margin-left:auto">$0.94 so far</span></div>
+<div class="mgrid">
+<div class="mcol"><h4>Files</h4>
+<ul class="files">
+<li>routes/documents.py <span class="st d">done</span></li>
+<li>services/jobs.py <span class="st a">1 finding</span></li>
+<li>workers/extract.py <span class="st a">analysing</span></li>
+<li>models/document.py <span class="st d">done</span></li>
+<li>migrations/0042_jobs.py <span class="st">queued</span></li>
+<li>tests/test_jobs.py <span class="st">test pass</span></li>
+<li>config/queue.yaml <span class="st">config pass</span></li>
+<li>package-lock.json <span class="st">skipped</span></li>
+</ul></div>
+<div class="mcol"><h4>Flow: POST /documents</h4>
+<svg viewBox="0 0 300 250" role="img" aria-label="Mini flow growing in the live view" font-family="Archivo, sans-serif">
+<defs><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M150 44V64" marker-end="url(#ma)"/><path d="M150 108V128" marker-end="url(#ma)"/><path d="M150 172V192" stroke-dasharray="4 3" marker-end="url(#ma)"/></g>
+<rect x="60" y="8" width="180" height="36" fill="none" stroke="var(--red)" stroke-width="2"/><text x="150" y="31" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">POST /documents</text>
+<rect x="70" y="64" width="160" height="44" fill="none" stroke="var(--red)" stroke-width="2"/><text x="150" y="91" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">create_job()</text>
+<rect x="60" y="128" width="180" height="44" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2"/><text x="150" y="155" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">publish()</text>
+<circle cx="240" cy="130" r="10" fill="var(--red)"/><text x="240" y="134" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">1</text>
+<rect x="50" y="192" width="200" height="44" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><text x="150" y="219" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Worker.handle() …</text>
+</svg></div>
+<div class="mcol"><h4>Narration</h4>
+<ul class="narr">
+<li>Entrypoint found: POST /documents, body DocumentIn.</li>
+<li>Route returns 202 and hands off to create_job.</li>
+<li>Publish happens before commit. Checking the transaction scope to confirm.</li>
+<li class="now">Following the queue topic into ExtractionWorker.handle. Looking for a dedupe key.</li>
+</ul>
+<p class="note" style="margin-top:10px">Thinking summaries appear here only on backends that provide them.</p></div>
+</div>
+</div>
+
+<div class="cards">
+<div class="mock">
+<div class="mbar"><b>Findings</b><span>3 shown of a 7 budget</span><span style="margin-left:auto">2 demoted</span></div>
+<div class="find"><b>Event published before commit</b><div class="tags"><span class="tag hi">potential issue</span><span class="tag hi">high</span><span class="tag">confidence 0.78</span></div><code>services/jobs.py:58</code><div class="acts"><span>Open</span><span>Rebut</span><span>Teach</span><span>Copy for my agent</span></div></div>
+<div class="find"><b>No idempotency on redelivered events</b><div class="tags"><span class="tag hi">confirmed</span><span class="tag hi">high</span><span class="tag">confidence 0.91</span></div><code>workers/extract.py:22</code><div class="acts"><span>Open</span><span>Rebut</span><span>Teach</span><span>Copy for my agent</span></div></div>
+<div class="find"><b>Status set before save returns</b><div class="tags"><span class="tag hi">confirmed</span><span class="tag">medium</span><span class="tag">confidence 0.86</span></div><code>workers/extract.py:47</code><div class="acts"><span>Open</span><span>Rebut</span><span>Teach</span><span>Copy for my agent</span></div></div>
+<details class="drawer"><summary>Demoted by the disprove step (2)</summary>
+<p style="margin:8px 0 4px"><b>Unbounded retry loop.</b> Demoted: <code>max_retries=3</code> is set in <code>config/queue.yaml:9</code>.</p>
+<p style="margin:0"><b>Missing auth on route.</b> Demoted: router-level dependency <code>require_user</code> applies, <code>routes/__init__.py:12</code>.</p>
+</details>
+<p class="note" style="padding:0 12px 12px">Rebut: argue with one finding; the model re-checks it with your reason. Teach: save a team convention to <code>.prreview/memory.toml</code> so it stops coming back.</p>
+</div>
+
+<div class="mock">
+<div class="mbar"><b>Questions</b><span>1 of 3 used</span><span style="margin-left:auto;color:var(--warn)">verdict provisional</span></div>
+<div style="padding:12px">
+<p style="margin:0 0 6px;font-weight:700">Is a document that fails extraction supposed to be retried automatically?</p>
+<p class="note" style="margin:0 0 10px">Affects finding 2 (high) and the reliability check. Not stated in the PR, issue #388 or the worker's docstring.</p>
+<div class="acts" style="margin-top:0"><span>Yes, retry</span><span>No, fail once</span><span>Don't know</span></div>
+<p style="margin:12px 0 6px;font-size:13px;border:1px solid var(--line);padding:8px;color:var(--grey)">Or type an answer, or paste one from your AI</p>
+<div class="acts"><span>Copy for my AI</span><span>Remember for this repo</span></div>
+<p class="note" style="margin:10px 0 0">If unanswered: assumes retries are intended, keeps finding 2 at high.</p>
+</div>
+</div>
+
+<div class="mock">
+<div class="mbar"><b>Verdict and scores</b><span style="margin-left:auto">logic coverage 96% (1,812/1,890 lines)</span></div>
+<div class="verdict"><b>Needs rework</b>Rule fired: a confirmed high-severity issue survived verification (finding 2).</div>
+<div class="score">
+<div><span class="note">Implementation</span><b>58</b><span class="note">capped at 60 by a high issue · confidence 88%</span></div>
+<div><span class="note">Simplicity</span><b>81</b><span class="note">complexity +4 across 6 functions · no new dependencies</span></div>
+</div>
+<div style="padding:12px;border-top:1px solid var(--line)">
+<p style="margin:0 0 6px;font-weight:700">Goals</p>
+<p style="margin:0 0 4px">Process large documents without blocking: <b style="color:var(--warn)">partly</b></p>
+<p style="margin:0 0 10px">Report job status to the client: <b style="color:var(--ok)">achieved</b></p>
+<p style="margin:0 0 6px;font-weight:700">Top deductions</p>
+<p style="margin:0" class="note">No idempotency (−18) · publish before commit (−14) · untested worker path (−10)</p>
+</div>
+</div>
+
+<div class="mock">
+<div class="mbar"><b>Cost and queue</b><span style="margin-left:auto">6 min 12 s · $1.84</span></div>
+<div style="padding:12px">
+<div class="minirow"><span>Triage</span><div class="t"><i style="width:2%"></i></div><span>$0.00</span></div>
+<div class="minirow"><span>Tests, config</span><div class="t"><i style="width:6%"></i></div><span>$0.05</span></div>
+<div class="minirow"><span>Walk</span><div class="t"><i style="width:62%"></i></div><span>$1.14</span></div>
+<div class="minirow"><span>Disprove</span><div class="t"><i style="width:16%"></i></div><span>$0.29</span></div>
+<div class="minirow"><span>Whole picture</span><div class="t"><i class="r" style="width:20%"></i></div><span>$0.36</span></div>
+<p style="margin:14px 0 6px;font-weight:700">Queue</p>
+<p style="margin:0 0 4px">2 flows running · 1 waiting</p>
+<p style="margin:0;color:var(--warn)">Rate limited by provider, retrying in 40 s. Progress is saved.</p>
+<p class="note" style="margin-top:10px">Tokens: 1.9M in (84% cache hits), 61K out. Each finding shows which model produced it.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="scope">
+<div class="wrap">
+<h2>What ships first, what waits, what is cut</h2>
+<div class="scope">
+<div><h3>v1</h3><ul id="v1"></ul></div>
+<div><h3>v2</h3><ul id="v2"></ul></div>
+<div class="cut"><h3>Cut or deferred indefinitely</h3><ul id="cut"></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="features">
+<div class="wrap">
+<h2>Features, commands and name</h2>
+<p>Everything in this spec, grouped by what it does for you, then the command line, then name options.</p>
+<div class="cards" style="margin-top:12px">
+<div><h3>Understand</h3><ul class="feat"><li><span class="vtag">v1</span>Story summary: before, after, a real example request and response, mini flowchart</li><li><span class="vtag">v1</span>Guided player: Next and Back in call order, verdict pinned on every screen</li><li><span class="vtag">v1</span>Colour-coded boxes per step: intent, finding, better way, unknown, evidence</li><li><span class="vtag">v1</span>Growing flowchart with findings pinned to nodes, exportable as Mermaid or PNG</li><li><span class="vtag">v1</span>Input shape inferred from types, schemas or fixtures</li><li><span class="vtag">v1</span>Ask the review anything about a step, with the chosen model</li><li><span class="vtag">v1</span>File triage view: logic, tests, config, lockfiles, generated</li><li><span class="vtag v2">v2</span>Stacked PR story across several PRs</li></ul></div>
+<div><h3>Judge</h3><ul class="feat"><li><span class="vtag">v1</span>Entrypoint-first walk, leftover pass and whole-picture pass</li><li><span class="vtag">v1</span>Goal-by-goal verdict and rule-based overall verdict</li><li><span class="vtag">v1</span>Implementation and simplicity scores from evidence-backed checks</li><li><span class="vtag">v1</span>Tests judged against the changed logic</li><li><span class="vtag">v1</span>Key-level config diff, behaviour-changing keys walked</li><li><span class="vtag">v1</span>Untouched callers and callees checked for broken contracts</li><li><span class="vtag">v1</span>Python and TypeScript rule packs</li><li><span class="vtag v2">v2</span>Run existing tests and linters as evidence</li><li><span class="vtag v2">v2</span>Performance, database and observability checks</li><li><span class="vtag v2">v2</span>More languages and frameworks</li></ul></div>
+<div><h3>Trust</h3><ul class="feat"><li><span class="vtag">v1</span>Evidence card: quote, anchored line, chain, what would disprove it</li><li><span class="vtag">v1</span>Disprove step and demoted drawer</li><li><span class="vtag">v1</span>Confidence bands measured on labelled PRs</li><li><span class="vtag">v1</span>Coverage report as x/y and % per kind of file</li><li><span class="vtag">v1</span>Unknowns report with sources searched, assumption and impact</li><li><span class="vtag">v1</span>Run manifest for reproducibility</li><li><span class="vtag">v1</span>Rebut handled by a fresh check, not by pressure</li><li><span class="vtag">v1</span>Blind re-run, reconcile and compare view</li></ul></div>
+<div><h3>Control</h3><ul class="feat"><li><span class="vtag">v1</span>Model and effort per stage, budget cap with an estimate first</li><li><span class="vtag">v1</span>Small-PR fast path</li><li><span class="vtag">v1</span>Questions to you, capped, with Copy for my AI</li><li><span class="vtag">v1</span>Teach rules saved in the repo</li><li><span class="vtag">v1</span>Copy fix brief for your AI agent: verify, find intent, propose, wait for your yes</li><li><span class="vtag">v1</span>Rule packs as plain TOML files</li><li><span class="vtag">v1</span>Anthropic API engine, Claude Code as an optional backend</li><li><span class="vtag v2">v2</span>Codex, LiteLLM and local models</li><li><span class="vtag v2">v2</span>Overnight batch mode at about half the price</li><li><span class="vtag v2">v2</span>Post one curated review to GitHub</li><li><span class="vtag v2">v2</span>Send approved fixes to a coding agent automatically</li></ul></div>
+<div><h3>Observe</h3><ul class="feat"><li><span class="vtag">v1</span>Live narration and step queue while you read</li><li><span class="vtag">v1</span>Tokens, cost and time per step and per review</li><li><span class="vtag">v1</span>Rate-limit pauses shown, progress saved</li><li><span class="vtag">v1</span>Replay of any past review</li><li><span class="vtag">v1</span>Stats across reviews: cost, signal ratio, verdict agreement</li><li><span class="vtag v2">v2</span>OpenTelemetry export</li></ul></div>
+</div>
+<h3 style="margin-top:36px">Commands</h3><div class="scroll"><table class="stack"><thead><tr><th>Command</th><th>What it does</th><th>Main flags</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>prtrail review &lt;PR&gt;</code></td><td>Start a review and open the guided player on 127.0.0.1. Takes a PR link, a number in the current repo, or --local base..branch.</td><td>--model, --effort, --budget, --fast or --full, --port, --no-open</td><td><code>prtrail review https://github.com/acme/docs-api/pull/412 --model sonnet --effort medium --budget 5</code></td></tr>
+<tr><td><code>prtrail estimate &lt;PR&gt;</code></td><td>Show the expected cost, time and coverage without calling a model.</td><td>--model, --effort</td><td><code>prtrail estimate 412</code></td></tr>
+<tr><td><code>prtrail open [session]</code></td><td>Reopen a saved review at the step you left. With no session, opens the list.</td><td>--port</td><td><code>prtrail open 412</code></td></tr>
+<tr><td><code>prtrail rerun &lt;session&gt;</code></td><td>Re-run blind with another model or effort, then reconcile into the same session.</td><td>--model, --effort, --flows, --budget</td><td><code>prtrail rerun 412 --model opus --effort high</code></td></tr>
+<tr><td><code>prtrail compare &lt;session&gt;</code></td><td>Open the compare view for two runs.</td><td>--runs</td><td><code>prtrail compare 412 --runs A,B</code></td></tr>
+<tr><td><code>prtrail sessions</code></td><td>List, delete or prune saved reviews.</td><td>list, rm, prune --older-than</td><td><code>prtrail sessions list</code></td></tr>
+<tr><td><code>prtrail questions &lt;session&gt;</code></td><td>List open questions and answer one from the terminal.</td><td>answer &lt;n&gt; &lt;text&gt;</td><td><code>prtrail questions 412 answer 2 "yes, retries are intended"</code></td></tr>
+<tr><td><code>prtrail ask &lt;session&gt; &lt;text&gt;</code></td><td>Ask the review a question about the PR.</td><td>--step, --model</td><td><code>prtrail ask 412 "why is publish flagged?" --step 3</code></td></tr>
+<tr><td><code>prtrail teach &lt;rule&gt;</code></td><td>Save a repo convention so reviews stop flagging it.</td><td>--scope repo or user</td><td><code>prtrail teach "We use Celery retries; don't flag missing retry loops"</code></td></tr>
+<tr><td><code>prtrail memory</code></td><td>Show or remove saved Teach rules and answers.</td><td>list, rm &lt;id&gt;</td><td><code>prtrail memory list</code></td></tr>
+<tr><td><code>prtrail label &lt;session&gt;</code></td><td>Mark findings real or not and give your verdict, for calibration.</td><td>--verdict</td><td><code>prtrail label 412 --verdict needs-rework</code></td></tr>
+<tr><td><code>prtrail brief &lt;session&gt;</code></td><td>Copy a fix brief for your coding agent, for chosen findings or all shown ones.</td><td>--findings, --format md or json, --agent</td><td><code>prtrail brief 412 --findings 1,2 | pbcopy</code></td></tr><tr><td><code>prtrail export &lt;session&gt;</code></td><td>Export the review.</td><td>--format md, html or json</td><td><code>prtrail export 412 --format md &gt; review.md</code></td></tr>
+<tr><td><code>prtrail stats</code></td><td>Cost, tokens, time, signal ratio and verdict agreement across reviews.</td><td>--since</td><td><code>prtrail stats --since 30d</code></td></tr>
+<tr><td><code>prtrail doctor</code></td><td>Check git, gh, API key or Claude Code login, model access and rule packs.</td><td>--fix-hints</td><td><code>prtrail doctor</code></td></tr>
+<tr><td><code>prtrail config</code></td><td>Read or set defaults, stored in .prtrail/config.toml.</td><td>get, set, init</td><td><code>prtrail config set default.effort medium</code></td></tr>
+</tbody></table></div><p class="note">The same actions are in the Python library, for example <code>Review.from_url(url).run(model="sonnet", effort="medium", budget_usd=5)</code>. The memory folder follows the chosen name, so <code>.prreview/</code> elsewhere on this page becomes <code>.prtrail/</code> if you pick it.</p>
+<h3 style="margin-top:36px">Name options</h3><p>All avoid "Claude" and "Code Review". Checked December 21, 2026: PyPI by its package API, GitHub by repository name search. I couldn't check GitHub user or org names, or domains, from here.</p><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>PyPI</th><th>GitHub</th><th>Note</th></tr></thead><tbody>
+<tr><td>prtrail</td><td>Free</td><td>0 repos with this name</td><td>Follows the trail of a change from its entrypoint. Short and easy to type. My pick.</td></tr>
+<tr><td>prpace</td><td>Free</td><td>0 repos</td><td>Says &quot;at your own pace&quot;; less clear about what it does.</td></tr>
+<tr><td>prunfold</td><td>Free</td><td>0 repos</td><td>Unfolds a PR step by step; reads awkwardly as &quot;prun fold&quot;.</td></tr>
+<tr><td>callwalk</td><td>Free</td><td>0 repos</td><td>Accurate about the method, but doesn&#x27;t say PR.</td></tr>
+<tr><td>reviewpath</td><td>Free</td><td>2 small repos, unrelated</td><td>Clear, but long to type.</td></tr>
+<tr><td>prpath</td><td>Free</td><td>3 tiny repos, unrelated</td><td>Short; generic.</td></tr>
+<tr><td>prstory</td><td>Free</td><td>1 repo with the same idea (prstoryboard)</td><td>Fits the story view, but too close to an existing project.</td></tr>
+<tr><td>prwalk, diffwalk</td><td>Free</td><td>Several small repos doing nearly the same thing</td><td>Avoid: same idea already uses these names.</td></tr>
+</tbody></table></div><p class="note">The name search also turned up small projects with similar aims, such as diffwalk, prwalk and prstoryboard. They are early and single-author, but they show the idea is not unique, so the trust and coverage features are what set this apart.</p>
+</div>
+</section>
+<section class="band" id="decisions" style="background:var(--soft)">
+<div class="wrap">
+<h2>Open decisions, most important first</h2>
+<p>Each has a default. Answer one at a time; saying nothing keeps the default.</p>
+<ol class="dec" id="dec"></ol>
+</div>
+</section>
+
+<footer class="band" id="sources">
+<div class="wrap">
+<h2>Sources</h2>
+<ul>
+<li><a href="https://sdtimes.com/coderabbit-survey-finds-most-engineers-dont-fully-understand-the-ai-generated-code-they-approve/">LeadDev AI Code Review Report 2026, via SD Times</a></li>
+<li><a href="https://arxiv.org/html/2508.18771v2">Does AI code review lead to code changes? (arXiv 2508.18771)</a></li>
+<li><a href="https://www.alphaxiv.org/abs/2607.03316">Mining developer feedback on CodeRabbit (arXiv 2607.03316)</a></li>
+<li><a href="https://github.com/orgs/community/discussions/189767">Copilot review re-review loop, GitHub community #189767</a></li>
+<li><a href="https://forum.cursor.com/t/bugbot-doesnt-catch-all-issues-on-first-pass-multiple-review-cycles-needed/151367">Bugbot first-pass complaints, Cursor forum</a></li>
+<li><a href="https://forum.cursor.com/t/review-bugbot-on-a-large-local-branch-reports-bugbot-found-no-bugs/173568.md">Bugbot partial review on a large branch, Cursor forum</a></li>
+<li><a href="https://gitautoreview.com/blog/ai-code-review-benchmark-2026">AI code review benchmark compilation (vendor)</a></li>
+<li><a href="https://www.alphaxiv.org/abs/2608.09290.md">OpenCodeReview paper</a> and <a href="https://github.com/alibaba/open-code-review">repository</a></li>
+<li><a href="https://docs.coderabbit.ai/management/rate-limits">CodeRabbit rate limits</a></li>
+<li><a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits">GitHub diff limits</a> and <a href="https://github.com/reviewdog/reviewdog/issues/1696">API 406 on large diffs</a></li>
+<li><a href="https://code.claude.com/docs/en/headless">Claude Code headless mode (repo hooks run without --bare)</a></li>
+<li><a href="https://code.claude.com/docs/en/legal-and-compliance">Claude Code authentication terms</a></li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking.md">Claude thinking display</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing.md">pricing</a></li>
+<li><a href="https://arxiv.org/html/2403.18771v2">CheckEval: checklists vs rating scales for LLM judges</a></li>
+<li><a href="https://ar5iv.labs.arxiv.org/html/2303.07722">Cognitive complexity and understandability study</a></li>
+<li><a href="https://cursor.com/blog/building-bugbot">Cursor: building Bugbot (resolution rate)</a></li>
+<li><a href="https://pypi.org/project/code-review-graph">code-review-graph</a> and <a href="https://raw.githubusercontent.com/kenn-io/roborev/HEAD/README.md">roborev</a></li>
+<li><a href="https://arxiv.org/pdf/2608.25869">Anchoring bias in LLM-as-a-judge: prior scores</a></li>
+<li><a href="https://www.alphaxiv.org/abs/2607.08065.md">When LLMs agree, are they right? (self-consistency and cross-model agreement)</a></li>
+<li><a href="https://arxiv.org/html/2510.27106">Rating Roulette: self-inconsistency of LLM judges</a></li>
+<li><a href="https://arxiv.org/pdf/2604.16790">Bias in the loop: LLM judges for software engineering</a></li>
+<li><a href="https://arxiv.org/html/2504.03846v3">Do LLM evaluators prefer themselves?</a></li>
+<li><a href="https://arxiv.org/html/2311.08596v2">Are you sure? The FlipFlop experiment</a></li>
+<li><a href="https://arxiv.org/html/2306.13063v1">Can LLMs express their uncertainty? (verbalized confidence)</a></li>
+</ul>
+</div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const btl=[
+["Noise","56.3% of 31,073 CodeRabbit comments were rejected; 43.3% of those were false positives","Finding budget of 7, no style comments from the model, every finding must survive a disprove step"],
+["Findings trickle out","Copilot raised new comments for 5 rounds on one PR; one Bugbot PR took 28 iterations","One complete pass; a new push re-checks only changed units and old findings"],
+["Silent partial reviews","Bugbot said \"no bugs\" after only 34 of 71 files fit (since fixed to label partial reviews)","Coverage shown on the verdict; below 90% the verdict is \"Can't judge\""],
+["Missing intent","Code shows what changed, not why; reviewers rebuild intent from the PR text","Intent from PR, issue and commits, and a goal-by-goal verdict"],
+["No sense of impact","Only 18% say reviewers have enough context for blast radius","Entrypoint-first walk with callers and a growing flowchart"],
+["Wrong lines","open-code-review built a separate positioning module for this","Every finding quotes code; a deterministic step pins it to the line or marks it unanchored"],
+["Precision vs recall","open-code-review: recall 20.0% vs 28.9% for Claude Code, precision 33.9% vs 7.23%","Demoted drawer keeps dropped findings visible; Rebut re-checks one finding"],
+["Settled conventions repeat","42% of rejected CodeRabbit comments clashed with design choices or preferences","Teach saves a convention to a repo file so it stops coming back"],
+["Rate limits and lost work","CodeRabbit Essentials drops to 1 review an hour after 60 in 7 days; rate-limited reviews pause","Checkpointed queue with visible backoff; optional fallback model, labelled"],
+["Big PRs refused","GitHub's diff API returns 406 above 3,000 lines or 300 files","Diff from local git in a worktree; triage before any model call"],
+["Unsafe local agents","claude -p runs a repo's own hooks and MCP servers without a trust prompt unless --bare","Own engine with read-only tools; Claude Code only as an adapter with settings off"],
+["Benchmarks lie","Greptile: 82% catch rate in its own test, 45% in a competitor's on the same repos","Measure on public benchmarks with open-code-review as the baseline"]
+];
+document.getElementById('btl').innerHTML=btl.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+const pr=[["Codex",68,29],["Bugbot",60,41],["Greptile",45,45],["CodeRabbit",36,43],["Claude Code",23,51],["Copilot",20,34]];
+document.getElementById('pr').innerHTML=pr.map(r=>`<div class="bar"><span>${esc(r[0])} <span class="note">${r[1]} / ${r[2]}</span></span><div class="track"><div class="p" style="width:${r[1]}%"></div><div class="r" style="width:${r[2]}%"></div></div></div>`).join('');
+
+const boxes=[
+[30,10,300,52,"prreview review <PR>","opens 127.0.0.1 and starts streaming",1],
+[30,82,300,52,"Fetch","gh for metadata, git worktree for the diff",0],
+[30,154,300,52,"Triage, no model","classify files, extract units, risk score",0],
+[10,326,140,52,"Fast path","one direct pass",0],
+[175,318,180,52,"Find entrypoints","routes, CLI, jobs, exports",0],
+[175,386,180,52,"Infer input shape","types, OpenAPI, fixtures",0],
+[175,454,180,52,"Call-order walk","flow state, lanes, findings",0],
+[175,522,180,52,"Leftover pass","changed code no walk reached",0],
+[30,600,300,52,"Disprove before show","falsify each finding, vote on risky flows",0],
+[30,672,300,52,"Anchor to lines","quote matched to hunk, else unanchored",0],
+[30,744,300,52,"Whole-picture pass","cross-flow issues, goal verdict",0],
+[30,816,300,52,"Verdict and two scores","rules, checklists, local metrics",1],
+[30,888,300,52,"Live page and store","stream, replay, Rebut, Teach",0]
+];
+document.getElementById('pboxes').innerHTML=boxes.map(([x,y,w,h,t,s,a])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${a?'var(--redsoft)':'var(--bg)'}" stroke="${a?'var(--red)':'currentColor'}" stroke-width="${a?2.5:1.5}"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" font-size="13.5" font-weight="700" fill="currentColor">${esc(t)}</text><text x="${x+w/2}" y="${y+40}" text-anchor="middle" font-size="11.5" fill="var(--grey)">${esc(s)}</text>`).join('');
+
+const pipe=[
+"<b>Fetch.</b> <code>gh pr view</code> for title, body, linked issues and checks; <code>git fetch</code> of the PR head into an isolated worktree; the diff comes from local git, so size limits of GitHub's API don't apply.",
+"<b>Triage.</b> Files sorted into logic, tests, config and data, lockfiles, and generated or vendored, each judged by its own rules (<a href=\"#context\">details</a>). Only logic lines count toward the 20,000 limit. Config that changes behaviour is promoted into the walk.",
+"<b>Fast path.</b> Under about 250 production lines and 3 files, skip the graph and make one direct pass. A graph can cost more tokens than the diff on tiny changes.",
+"<b>Find entrypoints.</b> Walk callers up from each changed function to a route, CLI command, job, consumer, event handler or public export, using pluggable rule packs per framework.",
+"<b>Infer input shape.</b> From handler types, OpenAPI files, fixtures or the frontend call; marked \"inferred\" when there is no schema.",
+"<b>Call-order walk.</b> Depth-first from each entrypoint, carrying the data shape, assumptions and side effects; one lane per entrypoint, run in parallel, each with a budget by risk. Untouched callers and callees come in as context and are reviewed only when the change breaks their contract. Missing intent becomes a parked question to you, and the walk carries on.",
+"<b>Leftover pass.</b> Changed code no walk reached is still reviewed and listed as unreached, which can itself mean dead code or missing wiring.",
+"<b>Disprove before show.</b> A separate pass tries to falsify each finding with only the diff and the cited code; risky flows get three shuffled passes and keep findings seen twice. Rejected findings go to the demoted drawer.",
+"<b>Anchor to lines.</b> Each finding's quoted code is matched inside its hunk to compute the exact file and line.",
+"<b>Whole-picture pass.</b> Issues that span flows, and a verdict per stated goal.",
+"<b>Verdict and scores.</b> Rule-based verdict; implementation score from about 25 yes/no checks, each \"no\" backed by a line; simplicity 60% from local metrics and 40% from evidence-backed checks.",
+"<b>Live page and store.</b> Every event streams to the browser and is saved in SQLite for replay, with tokens, cost and time per step."
+];
+document.getElementById('pipe').innerHTML=pipe.map(t=>`<li style="margin-bottom:8px">${t}</li>`).join('');
+
+const v1=["pip package with library, CLI and localhost server","GitHub only, macOS first, Python and TypeScript rule packs","Own engine on the Anthropic API; Claude Code adapter","Triage by file kind, fast path, entrypoint walk, leftover pass","Untouched-but-used code as budgeted context, dead code skipped","Questions to you, capped at 3, with Copy for my AI","Disprove step, line anchoring, finding budget","Goal verdict, rule-based verdict, two scores","Guided review player: story first, then Next and Back in call order, verdict pinned on every screen","Saved sessions: resume, re-run with another model or effort, compare","Growing flowchart, live narration, replay","Demoted drawer, Rebut, Teach memory file","Checkpointed queue with visible backoff","Evidence card per finding and a run manifest per review","Coverage report (x/y and % per kind of file) and unknowns report with impact","Re-review with another model and effort: blind run, reconcile, compare view","Built-in cost, token and time tracking","Model and effort per stage; capability check"];
+const v2=["Codex SDK and LiteLLM backends, local models","Run existing tests and linters, opt-in","Post one curated review to GitHub","OpenTelemetry export","Coverage tracking of what you read","More review areas: performance, database, observability","Stacked PR story; MCP bridge for approved fixes to coding agents","More frameworks and languages"];
+const cut=["Auto-posting comments on every push","Style and formatting comments from the model","Vector database in v1","Non-developer mode until there is evidence","Narrated video walkthroughs","Team server and shared accounts"];
+const li=a=>a.map(t=>`<li>${esc(t)}</li>`).join('');
+document.getElementById('v1').innerHTML=li(v1);document.getElementById('v2').innerHTML=li(v2);document.getElementById('cut').innerHTML=li(cut);
+
+const dec=[
+["Should the default engine be our own loop on the Anthropic API, with Claude Code as an optional backend?","Yes.","Read-only by construction, streams thinking summaries, shares one cached context across a big PR. You originally asked for Claude Code CLI, so this needs your yes."],
+["Who is the v1 user?","Developers reviewing other people's PRs and their own AI-written PRs.","That is where the evidence of pain is; non-developers have none yet."],
+["How should v1 users pay for model use?","Their own API key by default; their installed Claude Code login as an opt-in.","Anthropic's terms are clear for API keys and ambiguous for third-party tools driving a subscription login."],
+["Should a re-review run blind and then reconcile with the earlier one?","Yes: the new run never sees old findings or scores; your answers, Teach rules and rebut reasons carry over; then a compare step.","Research shows prior scores pull new judgments; the earlier review still counts as a second opinion afterwards."],
+["Will you label 20 to 30 of your own PRs to calibrate confidence?","Yes, after the first spike: mark each shown finding real or not, and give your own verdict.","Without labelled PRs, confidence bands are guesses; this is about two hours of your time (estimate)."],
+["What coverage is needed before a verdict?","90% of changed logic lines reviewed; below that the verdict is Can't judge.","Higher is safer but makes very large PRs end in Can't judge more often."],
+["Is the verdict and scoring design right?","Rule-based verdict; implementation score from evidence-backed yes/no checks with caps; simplicity 60% local metrics, 40% checks.","Yes/no checks agree far more across judges than 1 to 5 ratings."],
+["Which review areas are in v1?","Correctness, integration, reliability, security, tests, plus the goal verdict.","Each extra area adds cost and noise."],
+["Which languages and frameworks get entrypoint rules first?","Python (FastAPI, Flask, Django) and TypeScript (Express, Next.js, NestJS).","Covers your own stack and most PRs you are likely to test on."],
+["What happens above 20,000 production lines?","Warn, review the riskiest units within budget, and propose a split into stacked PRs.","Refusing helps nobody; a silent partial review misleads."],
+["What spending cap should a review have by default?","Show the estimate first and ask before spending more than $5.","A 20,000-line review is estimated at $8 to $25."],
+["How many findings should show by default?","7, ranked by severity times confidence; the rest one click away.","Noise is the top reason people mute AI reviewers."],
+["How many questions may a review ask you?","3 per review, never blocking the walk; past that it proceeds with stated assumptions.","More questions mean fewer wrong guesses but more of your time."],
+["How far into untouched code should it read?","Direct callers and callees, two hops on high-risk flows, about 30% of the token budget.","Deeper reads catch more impact bugs and cost more; the share is an estimate to tune."],
+["Where is the small-PR threshold?","About 250 production lines and 3 files, tuned after testing.","Below that, graph context can cost more than the diff."],
+["Which license?","Apache-2.0.","Permissive with a patent grant; choose AGPL-3.0 only if a hosted business is likely."],
+["What is the name?","prtrail, free on PyPI with no GitHub repos using it; options are in Features, commands and name.","Anthropic's terms don't allow the Claude Code name in a product name."],
+["What is the ambition and the success measure?","A serious tool others install; measured by time to a confident decision on a large PR and issues caught with the tool vs without.","Sets how much polish v1 needs."]
+];
+document.getElementById('dec').innerHTML=dec.map(d=>`<li><div><q>${esc(d[0])}</q><p class="def"><b>Default:</b> ${esc(d[1])}</p><p class="why">${esc(d[2])}</p></div></li>`).join('');
+
+const steps=document.querySelectorAll('#wsvg .step'),logs=document.querySelectorAll('#wlog li'),lab=document.getElementById('stepLabel');
+const N=6;let cur=1;
+const show=()=>{steps.forEach(g=>g.classList.toggle('on',+g.dataset.s<=cur));logs.forEach(l=>l.classList.toggle('on',+l.dataset.s<=cur));lab.textContent=`Step ${cur} of ${N}`;};
+document.getElementById('next').addEventListener('click',()=>{cur=cur>=N?1:cur+1;show();});
+document.getElementById('prev').addEventListener('click',()=>{cur=Math.max(1,cur-1);show();});
+document.getElementById('all').addEventListener('click',()=>{cur=N;show();});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){cur=Math.min(N,cur+1);show();}if(e.key==='ArrowLeft'){cur=Math.max(1,cur-1);show();}});
+show();
+const gs=document.querySelectorAll('.gs'),gl=['Story','Step 3 of 7','Step 4 of 7'],gw=[14,43,57];let gi=0;
+const gShow=()=>{gs.forEach(x=>x.classList.toggle('on',+x.dataset.i===gi));document.getElementById('gCount').textContent=`${gi+1} / ${gs.length}`;document.getElementById('gpLabel').textContent=gl[gi];document.getElementById('gpBar').style.width=gw[gi]+'%';document.getElementById('gBack').disabled=gi===0;};
+document.getElementById('gNext').addEventListener('click',()=>{gi=(gi+1)%gs.length;gShow();});
+document.getElementById('gBack').addEventListener('click',()=>{gi=Math.max(0,gi-1);gShow();});
+gShow();
+document.getElementById('copyBrief').addEventListener('click',async()=>{const t=document.getElementById('briefText').textContent,m=document.getElementById('copyMsg');try{await navigator.clipboard.writeText(t);m.textContent='Copied';}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('briefText'));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent='Selected, copy it';}});
+}
+</script>
+</body>
+</html>

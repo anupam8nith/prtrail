@@ -1,0 +1,19 @@
+# Entrypoint rules for Next.js route handlers and API routes.
+# The tree-sitter parser reads path_regex, methods, method and export; export_regex is the regex fallback.
+# Server actions ("use server") are found by the tree-sitter parser without a rule.
+name = "nextjs"
+language = "typescript"
+framework = "nextjs"
+
+[[file_route]]
+path_regex = '''(?:^|/)app/(.*?)/?route\.[jt]sx?$'''
+export_regex = '''export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b'''
+methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+url_prefix = "/"
+
+[[file_route]]
+path_regex = '''(?:^|/)pages/(api/.*?)(?:/index)?\.[jt]sx?$'''
+export_regex = '''export\s+default\s+(?:async\s+)?function\s+(\w+)'''
+export = "default"
+method = "ANY"
+url_prefix = "/"

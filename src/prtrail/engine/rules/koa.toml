@@ -1,0 +1,11 @@
+# Entrypoint rules for Koa with @koa/router or koa-router. Read by the tree-sitter parser only.
+name = "koa"
+language = "typescript"
+framework = "koa"
+
+[[route_call]]
+packages = ["koa", "@koa/router", "koa-router"]
+methods = ["get", "post", "put", "patch", "delete", "del", "all", "head", "options"]
+receivers = ["router", "*Router", "*router"]
+ctors = ["Router", "KoaRouter", "koaRouter"]
+mount = ["use"]

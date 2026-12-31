@@ -1,0 +1,33 @@
+# Entrypoint rules for FastAPI. Plain TOML, read by prtrail/engine/rules.py.
+name = "fastapi"
+language = "python"
+framework = "fastapi"
+
+[[route_decorator]]
+receivers_ctor = ["FastAPI", "APIRouter"]
+receiver_names = ["app", "api", "router", "*_router", "*router", "*_api"]
+methods = ["get", "post", "put", "patch", "delete", "head", "options"]
+method_from = "attr"
+path_arg = 0
+
+[[route_decorator]]
+receivers_ctor = ["FastAPI", "APIRouter"]
+receiver_names = ["app", "api", "router", "*_router", "*router"]
+methods = ["api_route"]
+method_from = "kw:methods"
+default_method = "GET"
+path_arg = 0
+
+[[prefix_ctor]]
+ctor = ["APIRouter", "FastAPI"]
+kw = "prefix"
+
+[[prefix_include]]
+call = "include_router"
+router_arg = 0
+kw = "prefix"
+
+[input_shape]
+model_bases = ["BaseModel", "SQLModel", "Schema"]
+skip_param_types = ["Request", "Response", "BackgroundTasks", "Session", "AsyncSession", "WebSocket"]
+skip_default_calls = ["Depends", "Security"]

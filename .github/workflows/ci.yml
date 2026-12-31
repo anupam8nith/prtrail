@@ -1,0 +1,118 @@
+name: CI
+
+# Kept cheap on purpose: the repo is private and Actions minutes are limited (macOS minutes count 10x).
+# Runs on pull requests and on pushes to main only, skips changes that touch nothing but docs media,
+# and cancels a run when a newer commit lands on the same branch.
+on:
+  pull_request:
+    paths-ignore:
+      - "docs/demo/**"
+      - "docs/screenshots/**"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/demo/**"
+      - "docs/screenshots/**"
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.13"]
+    env:
+      # Tests never call a real model or CLI; make sure no key leaks in from the runner.
+      ANTHROPIC_API_KEY: ""
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Git identity for test repos
+        run: |
+          git config --global user.name "prtrail-ci"
+          git config --global user.email "ci@example.invalid"
+          git config --global init.defaultBranch main
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Tests
+        run: python -m pytest -q
+      - name: Build the wheel and smoke test it in a clean venv
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          python -m pip wheel . --no-deps -w dist
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/pip install dist/prtrail-*.whl
+          /tmp/wheel-venv/bin/prtrail --version
+          PRTRAIL_HOME=/tmp/prtrail-home /tmp/wheel-venv/bin/prtrail doctor
+          ls -l dist
+
+  windows:
+    name: tests (windows-latest, Python 3.13)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      ANTHROPIC_API_KEY: ""
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Git identity for test repos
+        run: |
+          git config --global user.name "prtrail-ci"
+          git config --global user.email "ci@example.invalid"
+          git config --global init.defaultBranch main
+          git config --global core.autocrlf true   # Git for Windows' default
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Tests
+        run: python -m pytest -q -p no:cacheprovider -rf
+      - name: Wheel smoke test
+        shell: bash
+        run: |
+          python -m pip wheel . --no-deps -w dist
+          python -m venv wheel-venv
+          wheel-venv/Scripts/pip install dist/prtrail-*.whl
+          wheel-venv/Scripts/prtrail --version
+          PRTRAIL_HOME="$RUNNER_TEMP/prtrail-home" wheel-venv/Scripts/prtrail doctor
+
+  frontend:
+    name: frontend build matches the committed UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install and build
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Fail if src/prtrail/web differs from the committed build
+        run: |
+          if [ -n "$(git status --porcelain -- src/prtrail/web)" ]; then
+            echo "::error::The built UI differs from src/prtrail/web. Run 'cd frontend && npm run build' and commit src/prtrail/web."
+            git status --porcelain -- src/prtrail/web
+            exit 1
+          fi
+          echo "src/prtrail/web matches the frontend source."

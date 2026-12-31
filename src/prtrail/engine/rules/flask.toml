@@ -1,0 +1,29 @@
+# Entrypoint rules for Flask.
+name = "flask"
+language = "python"
+framework = "flask"
+
+[[route_decorator]]
+receivers_ctor = ["Flask", "Blueprint"]
+receiver_names = ["app", "bp", "*_bp", "blueprint", "*blueprint", "api"]
+methods = ["route"]
+method_from = "kw:methods"
+default_method = "GET"
+path_arg = 0
+
+[[route_decorator]]
+receivers_ctor = ["Flask", "Blueprint"]
+receiver_names = ["app", "bp", "*_bp", "blueprint", "*blueprint"]
+methods = ["get", "post", "put", "patch", "delete"]
+method_from = "attr"
+path_arg = 0
+ctor_required = true
+
+[[prefix_ctor]]
+ctor = ["Blueprint"]
+kw = "url_prefix"
+
+[[prefix_include]]
+call = "register_blueprint"
+router_arg = 0
+kw = "url_prefix"
