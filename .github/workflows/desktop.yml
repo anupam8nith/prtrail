@@ -1,10 +1,13 @@
 name: Desktop apps
 
 # Builds the Windows installer and the Mac DMG, then opens each one on its runner and drives the real window
-# (desktop/ci/drive.py). It never runs on its own: a Mac minute costs about ten Linux minutes, so start it by
-# hand from the Actions tab, or push a branch named desktop-build/windows, desktop-build/macos or
-# desktop-build/all. The files are workflow artifacts for two weeks. Nothing is published and nothing is signed.
+# (desktop/ci/drive.py). Start it by hand from the Actions tab, or push a branch named desktop-build/windows,
+# desktop-build/macos or desktop-build/all; the files are then workflow artifacts for two weeks. When a GitHub
+# release is published, it builds both apps from the release's tag and attaches the DMG, the Windows installer and
+# SHA256SUMS to that release, only after both apps have opened and passed their checks. Nothing is signed.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       build:
@@ -28,7 +31,7 @@ env:
 
 jobs:
   windows:
-    if: contains(fromJSON('["all", "windows", "desktop-build/all", "desktop-build/windows"]'), inputs.build || github.ref_name)
+    if: github.event_name == 'release' || contains(fromJSON('["all", "windows", "desktop-build/all", "desktop-build/windows"]'), inputs.build || github.ref_name)
     runs-on: windows-latest
     timeout-minutes: 20
     defaults:
@@ -86,7 +89,7 @@ jobs:
           if-no-files-found: ignore
 
   macos:
-    if: contains(fromJSON('["all", "macos", "desktop-build/all", "desktop-build/macos"]'), inputs.build || github.ref_name)
+    if: github.event_name == 'release' || contains(fromJSON('["all", "macos", "desktop-build/all", "desktop-build/macos"]'), inputs.build || github.ref_name)
     runs-on: macos-latest   # Apple silicon
     timeout-minutes: 15
     steps:
@@ -160,3 +163,27 @@ jobs:
           path: desktop/results/
           retention-days: 14
           if-no-files-found: ignore
+
+  attach:
+    # Only for a published release, and only once both apps built, installed, opened and passed their checks.
+    if: github.event_name == 'release'
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # to add files to this release; nothing else
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          pattern: prtrail-*
+      - name: Attach the apps and their checksums to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          ls -lR dl
+          cat dl/*/SHA256SUMS-*.txt > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" dl/prtrail-macos/*.dmg dl/prtrail-windows/*-setup.exe SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --clobber
