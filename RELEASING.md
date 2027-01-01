@@ -82,30 +82,17 @@ One-time setup:
 
 Each release:
 
-```bash
-# 1. Tag the merged commit. Nothing is published yet.
-git tag -a vX.Y.Z -m "prtrail X.Y.Z" && git push origin vX.Y.Z
+1. Publish the release on GitHub: Releases, "Draft a new release", "Choose a tag", type `vX.Y.Z` and pick
+   "Create new tag on publish" with target `main`, title `prtrail X.Y.Z`, "Generate release notes",
+   "Publish release". The tag is created on the merged commit.
+2. Publishing starts two workflows. "Desktop apps" builds the Mac DMG and the Windows installer from the tag,
+   installs and opens each one, and only if both pass attaches `prtrail-X.Y.Z-macos-arm64.dmg`,
+   `prtrail-X.Y.Z-windows-x64-setup.exe` and `SHA256SUMS` to the release (about 20 minutes). INSTALL.md and
+   the setup video send people there. "Release to PyPI" uploads the Python package.
 
-# 2. Build both desktop apps from the tag (about 20 minutes) and fetch them.
-gh workflow run "Desktop apps" --ref vX.Y.Z -f build=all
-gh run watch "$(gh run list --workflow "Desktop apps" --limit 1 --json databaseId -q '.[0].databaseId')"
-rm -rf desktop-dl && gh run download --dir desktop-dl -n prtrail-macos -n prtrail-windows
-cat desktop-dl/*/SHA256SUMS-*.txt > desktop-dl/SHA256SUMS && cat desktop-dl/SHA256SUMS
+To check the apps before a release, run "Desktop apps" by hand on `main` from the Actions tab.
 
-# 3. A draft release with the apps attached. A draft never uploads to PyPI.
-gh release create vX.Y.Z --draft --title "prtrail X.Y.Z" --generate-notes \
-  desktop-dl/*/*.dmg desktop-dl/*/*-setup.exe desktop-dl/SHA256SUMS
-```
-
-Open the draft on GitHub and check that it lists `prtrail-X.Y.Z-macos-arm64.dmg`,
-`prtrail-X.Y.Z-windows-x64-setup.exe` and `SHA256SUMS`, and that the checksums match what the workflow
-printed. INSTALL.md and the setup video send people to these files. Then publish it:
-
-```bash
-gh release edit vX.Y.Z --draft=false
-```
-
-Publishing the release starts the workflow. It checks that the tag (without the `v`) equals
+"Release to PyPI" checks that the tag (without the `v`) equals
 `__version__`, rewrites the README links for PyPI, builds the sdist and wheel, smoke tests the wheel in a
 clean venv, and uploads with `pypa/gh-action-pypi-publish`. If the `pypi` environment has you as a
 required reviewer, the upload waits for your click on the run page. If the release was published before PyPI was set up, the workflow skips
