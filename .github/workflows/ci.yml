@@ -1,6 +1,5 @@
 name: CI
 
-# Kept cheap on purpose: the repo is private and Actions minutes are limited (macOS minutes count 10x).
 # Runs on pull requests and on pushes to main only, skips changes that touch nothing but docs media,
 # and cancels a run when a newer commit lands on the same branch.
 on:
