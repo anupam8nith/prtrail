@@ -6,14 +6,12 @@ included. The demo works at once. A real review also needs Git and one model (se
 The app is not signed with a paid certificate yet, so your computer warns you the first time. Only go past that
 warning for a file you got from this project, and compare its checksum first (last section).
 
-## Get a test build
+## Download
 
-Until there is a public release, the files are on the build's page in the repo's Actions tab. Sign in to GitHub with an
-account that can see the repo, open the page, and scroll down to **Artifacts**. Download **prtrail-macos** or
-**prtrail-windows** and unzip it. The other two artifacts are pictures from the build's own test.
-
-Builds of the same version have the same file name, so delete older downloads first. The checksum tells two builds
-apart (last section). If you installed an earlier build, quit prtrail, then install over it. Your reviews stay.
+Download the app from the [latest release](https://github.com/anupam8nith/prtrail/releases/latest):
+`prtrail-<version>-macos-arm64.dmg` for a Mac or `prtrail-<version>-windows-x64-setup.exe` for Windows, and
+`SHA256SUMS` to check it (last section). If you installed an earlier version, quit prtrail, then install over it.
+Your reviews stay.
 
 ## Mac (Apple silicon, macOS 13 or newer)
 

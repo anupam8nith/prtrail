@@ -25,6 +25,8 @@ pipx install prtrail
 prtrail demo
 ```
 
+> **Not on PyPI yet.** Until it is, `pipx install prtrail` won't find it. Install from the v0.2.0 release instead: `pipx install "git+https://github.com/anupam8nith/prtrail.git@v0.2.0"`. The Mac and Windows apps are on the [releases page](https://github.com/anupam8nith/prtrail/releases/latest).
+
 No pipx? `brew install pipx && pipx ensurepath` on a Mac, or `python3 -m pip install prtrail` inside a virtual environment. On Windows, install Python 3.10 or newer from python.org and run `py -m pip install prtrail`; the command is then `prtrail` in PowerShell. With [uv](https://docs.astral.sh/uv/) you can try it without installing anything: `uvx prtrail demo`.
 
 Your browser opens on a finished review of a sample PR and replays it live. No API key, no model call, nothing leaves your machine. `prtrail --version` shows what you have installed, and `pipx upgrade prtrail` gets the latest.
